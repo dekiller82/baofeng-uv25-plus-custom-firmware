@@ -1,6 +1,6 @@
 # Manual
 
-For firmware v8 on the Baofeng UV-25 Plus. Back to the [README](README.md).
+For firmware 1.0 on the Baofeng UV-25 Plus. Back to the [README](README.md).
 
 - [Flashing](#flashing)
 - [Going back to stock](#going-back-to-stock)
@@ -20,11 +20,11 @@ For firmware v8 on the Baofeng UV-25 Plus. Back to the [README](README.md).
 
 ## Flashing
 
-Make the custom file first, see [Install](README.md#install). Back up your channels and start with a full battery.
+Download the firmware first, see [Install](README.md#install). Back up your channels and start with a full battery.
 
 1. Turn the radio **off** and unplug the programming cable.
 2. Open **Baofeng Bootloader Pro** on the PC. It is in Baofeng's update package.
-3. Select `UV25Pro_V0.23_SHTF_v8.kdhx`.
+3. Select `UV25Pro_V0.23_SHTF_1.0.kdhx`.
 4. Hold the **two buttons below PTT** (SK2 and SK3) and turn the radio **on**. The light turns green.
 5. Connect the programming cable and choose its COM port.
 6. Click **Manual update** and wait until it is done. Don't unplug anything.

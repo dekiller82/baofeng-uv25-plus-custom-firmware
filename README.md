@@ -5,7 +5,7 @@
 **Turns the Baofeng UV-25 Plus into a standalone go-bag radio: a clear screen, fast scanning, a spectrum scope, and a GPS arrow back to base.**
 
 ![Radio](https://img.shields.io/badge/radio-Baofeng%20UV--25%20Plus-0a5c80)
-![Version](https://img.shields.io/badge/version-v8-00a8b5)
+![Version](https://img.shields.io/badge/version-1.0-00a8b5)
 ![Based on](https://img.shields.io/badge/based%20on-stock%20V0.23-555)
 ![Status](https://img.shields.io/badge/status-experimental-d9822b)
 
@@ -16,7 +16,7 @@
 </div>
 
 > [!WARNING]
-> **v8 has only been tested in an emulator so far.** Earlier versions run on a real UV-25 Plus. Flashing is at your own risk: keep the original firmware file ready and back up your channels first.
+> **Some features have only been tested in an emulator:** back to base, nearby catcher, airband gain control and the wider receive range. See [Status](#status). Flashing is at your own risk: keep the original firmware file ready and back up your channels first.
 
 ## What you get
 
@@ -81,15 +81,17 @@ The firmware memory is full, so some things had to go.
 
 ## Install
 
-You need a **Baofeng UV-25 Plus on firmware V0.23**, a programming cable and a Windows PC. This repo contains only the changes, not Baofeng's firmware, so you make the file yourself in one step.
+You need a **Baofeng UV-25 Plus on firmware V0.23**, a programming cable and a Windows PC.
 
 1. **Back up your channels** with CHIRP or the Baofeng software.
-2. **Get the original.** Download Baofeng's [UV-25 Plus update package](https://baofeng.s3.amazonaws.com/Baofeng_UV-25_Plus_Firware_Update_Guide_20250526.zip). It contains `UV25Pro_NRF_401+_V0.23_250522.kdhx` and the flash tool. Keep that file: it is your way back.
-3. **Make the custom file.** Download [`patcher.html`](patcher.html) (use the download button on that page), open it in your browser and drop the original file on it. It checks the file before and after.
+2. **Download the firmware:** `UV25Pro_V0.23_SHTF_1.0.kdhx` from [release 1.0](https://github.com/dekiller82/baofeng-uv25-plus-custom-firmware/releases/tag/1.0).
+3. **Get Baofeng's [update package](https://baofeng.s3.amazonaws.com/Baofeng_UV-25_Plus_Firware_Update_Guide_20250526.zip).** It contains the flash tool and the original V0.23 firmware. Keep that original: it is your way back.
 4. **Flash it** with *Baofeng Bootloader Pro*. The steps are in the [manual](MANUAL.md#flashing).
 
 <details>
-<summary>Prefer the command line?</summary>
+<summary>Make the file yourself, and checksums</summary>
+
+You can also make the same file from Baofeng's original. Download [`patcher.html`](patcher.html), open it in your browser and drop `UV25Pro_NRF_401+_V0.23_250522.kdhx` on it. Or use the command line:
 
 ```
 python tools/patch.py UV25Pro_NRF_401+_V0.23_250522.kdhx
@@ -98,7 +100,7 @@ python tools/patch.py UV25Pro_NRF_401+_V0.23_250522.kdhx
 | File | SHA-256 |
 |---|---|
 | Original V0.23 | `ff199d6b56ac4833d01925de20f897fa5f58f558c510088adf5f1e293f0e95a5` |
-| Custom v8 | `36ad6a6987fd512d8ec12ebcf9cbb5fe6bf7795a030451ac85dd9f6cf278cbbd` |
+| Custom 1.0 | `36ad6a6987fd512d8ec12ebcf9cbb5fe6bf7795a030451ac85dd9f6cf278cbbd` |
 
 </details>
 
@@ -108,12 +110,12 @@ python tools/patch.py UV25Pro_NRF_401+_V0.23_250522.kdhx
 |---|:---:|:---:|
 | Flashing modified firmware | ✅ | – |
 | Name, frequency and zone on one screen (first version) | ✅ | ✅ |
-| Fast scan (v5) | ✅ | ✅ |
-| New main screen, scope, last heard, SOS light, live meter | Not confirmed | ✅ |
-| Back to base, nearby catcher, airband gain, 18–999 MHz (v8) | Not tested | ✅ |
-| Separate zones for A and B, dark mode, battery savings | Not confirmed | ✅ |
+| Fast scan | ✅ | ✅ |
+| New main screen, scope, last heard, SOS light, live meter | ✅ | ✅ |
+| Back to base, nearby catcher, airband gain, 18–999 MHz | Not tested | ✅ |
+| Separate zones for A and B, dark mode, battery savings | ✅ | ✅ |
 
-Tried v8 on your radio? Open an issue and say what works and what doesn't.
+Tried it on your radio? Open an issue and say what works and what doesn't.
 
 ## Build from source
 
