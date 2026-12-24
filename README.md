@@ -1,0 +1,142 @@
+<div align="center">
+
+# Baofeng UV-25 Plus custom firmware
+
+**Turns the Baofeng UV-25 Plus into a standalone go-bag radio: a clear screen, fast scanning, a spectrum scope, and a GPS arrow back to base.**
+
+![Radio](https://img.shields.io/badge/radio-Baofeng%20UV--25%20Plus-0a5c80)
+![Version](https://img.shields.io/badge/version-v8-00a8b5)
+![Based on](https://img.shields.io/badge/based%20on-stock%20V0.23-555)
+![Status](https://img.shields.io/badge/status-experimental-d9822b)
+
+![Main screen, spectrum scope, last heard and back to base](docs/img/hero.png)
+
+[Install](#install) · [Manual](MANUAL.md) · [What was deleted](#what-was-deleted) · [Status](#status)
+
+</div>
+
+> [!WARNING]
+> **v8 has only been tested in an emulator so far.** Earlier versions run on a real UV-25 Plus. Flashing is at your own risk: keep the original firmware file ready and back up your channels first.
+
+## What you get
+
+| | Stock V0.23 | This firmware |
+|---|---|---|
+| **Channel display** | Name *or* frequency | Name, frequency and zone together |
+| **Saved-channel scan** | About 5 channels/s | About 80/s on one band, about 8/s when a zone mixes bands (emulator) |
+| **Noisy channel while scanning** | Keeps stopping there | One key skips it until power-off |
+| **A and B** | Share one zone | Each can have its own zone |
+| **Receive** | Narrower, depends on region | 18–999 MHz in every region ([limits](#limits)) |
+| **Strong airband signals** | Can distort | Automatic gain control in software |
+| **Battery** | Icon | Icon and voltage, always visible |
+| **Signal** | Bar | Bar and dBm number |
+
+### New tools
+
+| Hold | Tool | What it does |
+|:---:|---|---|
+| **1** | Live meter | Signal strength all the time, also without a signal |
+| **2** | Spectrum scope | Signals around your frequency, with a waterfall |
+| **3** | Fast / normal scan | Slower scan for weak signals |
+| **4** | Last heard | The last 7 channels with a signal, and how long ago |
+| **5** | SOS light | Screen and LED flash SOS in Morse |
+| **6** | Nearby catcher | Finds the frequency of a radio transmitting close to you |
+| **7** | Back to base | Distance and bearing to a saved GPS spot |
+| **9** | Dark mode | Screen and LED off, radio keeps working |
+
+Hold **0** to bring back channels you skipped during a scan. Hold **8** still switches transmit power, as in stock.
+
+## Screenshots
+
+| | | |
+|:---:|:---:|:---:|
+| ![Receiving](docs/img/main_rx.png)<br>**Receiving** | ![Airband](docs/img/airband.png)<br>**Airband in AM** | ![Transmitting](docs/img/tx.png)<br>**Transmitting** |
+| ![Scope](docs/img/scope.png)<br>**Spectrum scope** | ![Last heard](docs/img/last_heard.png)<br>**Last heard** | ![Back to base](docs/img/base.png)<br>**Back to base** |
+| ![Nearby catcher](docs/img/catcher.png)<br>**Nearby catcher** | ![SOS light](docs/img/sos.png)<br>**SOS light** | ![VFO](docs/img/vfo.png)<br>**VFO** |
+
+*Made by running the firmware in an emulator with example channels and signals. The fonts on the radio look slightly different.*
+
+## What was deleted
+
+The firmware memory is full, so some things had to go.
+
+**Gone from the stock firmware**
+
+- **Chinese menus.** The radio is English only.
+- **US weather radio (NOAA) screen**, which hold 0 used to open.
+- **Voltage screen at startup.** The voltage is now always at the top.
+- **The stock main screen**, replaced by the new one.
+
+**Gone from earlier versions of this firmware**
+
+- **GPS quick messages and the SOS radio beacon.** They only worked if the other radio ran this firmware too, which is no help in an emergency.
+
+## Limits
+
+- **Transmit is blocked on aircraft frequencies (108–136 MHz) and 300–400 MHz.** That is on purpose. There is no switch for it.
+- **Transmit range:** 136–174, 220–225 and 400–480 MHz in every region setting. The factory region goes to 260 instead of 225.
+- **Receive outside about 108–620 MHz will be poor**, because the antenna and filters are not made for it. The radio chip probably receives nothing between 660 and 840 MHz.
+- **No digital voice.** DMR, C2000 and similar cannot be decoded.
+- **The dBm numbers are not calibrated.** Use them to compare signals.
+
+## Install
+
+You need a **Baofeng UV-25 Plus on firmware V0.23**, a programming cable and a Windows PC. This repo contains only the changes, not Baofeng's firmware, so you make the file yourself in one step.
+
+1. **Back up your channels** with CHIRP or the Baofeng software.
+2. **Get the original.** Download Baofeng's [UV-25 Plus update package](https://baofeng.s3.amazonaws.com/Baofeng_UV-25_Plus_Firware_Update_Guide_20250526.zip). It contains `UV25Pro_NRF_401+_V0.23_250522.kdhx` and the flash tool. Keep that file: it is your way back.
+3. **Make the custom file.** Download [`patcher.html`](patcher.html) (use the download button on that page), open it in your browser and drop the original file on it. It checks the file before and after.
+4. **Flash it** with *Baofeng Bootloader Pro*. The steps are in the [manual](MANUAL.md#flashing).
+
+<details>
+<summary>Prefer the command line?</summary>
+
+```
+python tools/patch.py UV25Pro_NRF_401+_V0.23_250522.kdhx
+```
+
+| File | SHA-256 |
+|---|---|
+| Original V0.23 | `ff199d6b56ac4833d01925de20f897fa5f58f558c510088adf5f1e293f0e95a5` |
+| Custom v8 | `36ad6a6987fd512d8ec12ebcf9cbb5fe6bf7795a030451ac85dd9f6cf278cbbd` |
+
+</details>
+
+## Status
+
+| Part | Real radio | Emulator |
+|---|:---:|:---:|
+| Flashing modified firmware | ✅ | – |
+| Name, frequency and zone on one screen (first version) | ✅ | ✅ |
+| Fast scan (v5) | ✅ | ✅ |
+| New main screen, scope, last heard, SOS light, live meter | Not confirmed | ✅ |
+| Back to base, nearby catcher, airband gain, 18–999 MHz (v8) | Not tested | ✅ |
+| Separate zones for A and B, dark mode, battery savings | Not confirmed | ✅ |
+
+Tried v8 on your radio? Open an issue and say what works and what doesn't.
+
+## Build from source
+
+The new features are written in C and Thumb assembly, and placed into free holes in the stock firmware.
+
+```
+pip install -r src/requirements.txt
+python src/build.py UV25Pro_NRF_401+_V0.23_250522.kdhx
+```
+
+You also need `arm-none-eabi-gcc`. If it is not on your PATH, set `ARM_GCC` to its prefix, for example `C:/gcc-arm/bin/arm-none-eabi-`. Another compiler version can give a different file, or one that no longer fits.
+
+| File | What it does |
+|---|---|
+| `src/ui.c` | Screens and tools |
+| `src/stage1_name_screen.py` | Name, frequency and zone |
+| `src/stage2_receive.py` | Receive and transmit ranges, squelch, AM |
+| `src/stage3_ui.py` | Scan, zones, dark mode, and fitting in the C code |
+| `src/kdhx.py` | Reads and writes the `.kdhx` format |
+
+## Good to know
+
+- **The law:** you are responsible for what you transmit. Most of these frequencies need a licence, and modified firmware can void the radio's approval, for example for PMR446.
+- **Channels for the Netherlands:** see [SHTF-Chirp-NL](https://github.com/dekiller82/SHTF-Chirp-NL).
+- **Thanks** to [armel/uv-k1-k5v3-firmware-custom](https://github.com/armel/uv-k1-k5v3-firmware-custom) for ideas about fast scanning.
+- This is a hobby project. It is not made or supported by Baofeng.
