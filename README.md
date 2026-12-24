@@ -213,10 +213,11 @@ python tools/patch.py UV25Pro_NRF_401+_V0.23_250522.kdhx
 | Part | Real radio | Emulator |
 |---|:---:|:---:|
 | Flasher and flash mode | ✅ | ✅ |
-| Two-part install | ✅ with 1.1 | ✅ |
+| Two-part install | ✅ | ✅ |
 | Fast scan, scope, SOS light, live meter, separate zones | ✅ | ✅ |
 | Range scan runs and finds its channels | Partly | ✅ |
-| New main screen and menu in 1.2 | Not confirmed | ✅ |
+| New main screen and the app list in 1.2 | ✅ | ✅ |
+| New menu design in 1.2 | Not confirmed | ✅ |
 | Dark mode with sound (fixed after 1.0) | Not confirmed | ✅ |
 | Signal finder, full watch, Morse decoder, signal log | Not confirmed | ✅ |
 | Sideband | Not confirmed | Controls only |
