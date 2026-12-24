@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UV-25 Plus flasher</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='8' y='9' width='16' height='22' rx='3' fill='%23075b7a'/><rect x='10' width='4' height='11' rx='2' fill='%23075b7a'/><rect x='11' y='13' width='10' height='7' fill='%236fe3ff'/></svg>">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1418);--ink:light-dark(#0c1a21,#eaf3f6);--soft:light-dark(#50626b,#9db1ba);--line:light-dark(#d5dee2,#2a3940);--field:#07546f;--fieldink:#e9f8fd;--act:light-dark(#07546f,#6fd8f5);--actink:light-dark(#fff,#04202b);--tint:light-dark(#e9f5f9,#12303b);--bad:light-dark(#b3261e,#ff9a90);--badbg:light-dark(#fdeceb,#3a1a18);--warnbg:light-dark(#fff2cc,#3b3010)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Ubuntu,Cantarell,sans-serif;display:grid;grid-template-columns:minmax(300px,42%) minmax(0,1fr)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--act);outline-offset:3px}
+[hidden]{display:none!important}
+h1{font-size:clamp(27px,3.2vw,40px);line-height:1.1;margin:0 0 12px;letter-spacing:-.015em;font-weight:700;text-wrap:balance}
+h1:focus{outline:0}
+p{margin:0 0 14px;max-width:62ch}
+a{color:var(--act)}
+/* picture */
+aside{background:var(--field);color:var(--fieldink);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+aside header{padding:24px 28px 0;font-weight:650}
+aside svg{flex:1;min-height:0;width:100%}
+.demo{background:#ffd34d;color:#2a2000;padding:8px 28px;font-weight:600}
+/* steps */
+main{display:flex;flex-direction:column;min-height:100%;padding:24px clamp(18px,4.5vw,72px) 28px}
+ol.steps{list-style:none;display:flex;gap:8px;margin:0 0 clamp(26px,6vh,64px);padding:0}
+.steps li{flex:1;font-size:14px;color:var(--soft);border-top:4px solid var(--line);padding-top:8px}
+.steps li.past{border-color:var(--act)}
+.steps li.now{border-color:var(--act);color:var(--ink);font-weight:650}
+section{max-width:640px;width:100%}
+.lead{color:var(--soft);font-size:17px}
+.btn{min-height:48px;padding:10px 24px;border-radius:10px;border:0;background:var(--act);color:var(--actink);font-weight:650}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.alt{background:none;color:var(--act);box-shadow:inset 0 0 0 1.5px var(--act)}
+.link{background:none;border:0;padding:10px 0;color:var(--act);text-decoration:underline;text-underline-offset:3px;min-height:44px}
+.row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:24px}
+/* firmware choice */
+fieldset{border:0;margin:0;padding:0;display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:22px 1fr;gap:2px 14px;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer}
+.opt:has(:checked){border-color:var(--act);background:var(--tint)}
+.opt:has(:focus-visible){outline:3px solid var(--act);outline-offset:2px}
+.opt input[type=radio]{width:20px;height:20px;margin:3px 0 0;accent-color:var(--act);grid-row:1/3}
+.opt b{font-size:18px}
+.opt span{color:var(--soft);grid-column:2}
+.opt i{font-style:normal;font-size:14px;font-weight:600;background:var(--warnbg);color:var(--ink);padding:2px 8px;border-radius:6px;margin-left:8px;white-space:nowrap}
+.note{padding:12px 16px;border-radius:10px;background:var(--warnbg);margin-top:16px;max-width:none}
+.note.bad{background:var(--badbg);color:var(--bad)}
+.drag .opt:last-child{border:2px dashed var(--act)}
+/* numbered actions */
+ol.do{list-style:none;counter-reset:n;margin:20px 0 0;padding:0;display:grid;gap:14px}
+.do li{counter-increment:n;padding-left:46px;position:relative;font-size:17px}
+.do li::before{content:counter(n);position:absolute;left:0;top:-2px;width:30px;height:30px;border-radius:50%;background:var(--tint);color:var(--act);display:grid;place-items:center;font-weight:700;font-size:15px}
+.do small{display:block;color:var(--soft);font-size:15px}
+.cases{list-style:none;margin:20px 0 0;padding:0}.cases li{padding:12px 0;border-top:1px solid var(--line)}.cases small{display:block;color:var(--soft);font-size:15px}
+/* progress */
+.pct{font-size:clamp(64px,11vw,120px);line-height:1;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:20px 0 14px}
+.bar div{height:100%;width:0;background:var(--act);transition:width .15s linear}
+.wait{display:flex;gap:14px;align-items:center;font-size:18px;font-weight:600;margin:22px 0 6px}
+.wait::before{content:"";flex:none;width:24px;height:24px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--act);animation:turn 1s linear infinite}
+/* help */
+.help{margin-top:auto;padding-top:44px;max-width:640px}
+details{border-top:1px solid var(--line)}
+details:last-child{border-bottom:1px solid var(--line)}
+summary{padding:12px 0;cursor:pointer;font-weight:600;min-height:44px}
+details>div{padding:0 0 10px}
+code,pre{font:14px/1.5 ui-monospace,Consolas,Menlo,monospace}
+code{background:var(--tint);padding:2px 6px;border-radius:5px;overflow-wrap:anywhere}
+pre{background:var(--tint);padding:12px;border-radius:8px;max-height:200px;overflow:auto;white-space:pre-wrap;margin:0 0 12px}
+.help ul{margin:0 0 12px;padding-left:20px}.help li{margin-bottom:6px}
+/* radio */
+.key,.led,.cable,.turn,.hand,.beam{transition:fill .25s,opacity .3s,transform .6s}
+.led{fill:#22343b}.hand,.beam,.turn{opacity:0}.cable{transform:translateX(150px);opacity:0}
+[data-pic=cable] .usb{opacity:1}.usb{opacity:0;transition:opacity .3s}
+[data-pic=hold] .sk{fill:#ffd34d}[data-pic=hold] .hand,[data-pic=hold] .turn{opacity:1}[data-pic=hold] .led{animation:green 4s infinite}
+[data-pic=hold] .sk,[data-pic=hold] .turn{animation:pulse 1.6s ease-in-out infinite}
+[data-pic=plug] .led,[data-pic=write] .led{fill:#4dff8f}
+[data-pic=plug] .cable,[data-pic=write] .cable{transform:none;opacity:1}
+[data-pic=off] .scr,[data-pic=hold] .scr,[data-pic=plug] .scr,[data-pic=write] .scr{fill:#0a1114}
+@keyframes pulse{50%{opacity:.75}}@keyframes turn{to{transform:rotate(1turn)}}@keyframes green{0%,45%{fill:#22343b}55%,100%{fill:#4dff8f}}
+@media(max-width:820px){body{display:block}aside{position:static;height:300px}aside header{padding:16px 18px 0}.demo{padding:8px 18px}main{min-height:0}.floor{display:none}.steps li{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}[data-pic=hold] .led{fill:#4dff8f}}
+</style>
+</head>
+<body>
+<aside id="pic" data-pic="on">
+<header>UV-25 Plus flasher</header>
+<div class="demo" id="demo" hidden>Practice run. No radio is used.</div>
+<svg viewBox="0 0 460 620" role="img" aria-labelledby="pt"><title id="pt">Drawing of the radio</title>
+<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#36464e"/><stop offset=".25" stop-color="#26343b"/><stop offset="1" stop-color="#182329"/></linearGradient><linearGradient id="a" x1="0" x2="1"><stop offset="0" stop-color="#2d3b42"/><stop offset="1" stop-color="#121b20"/></linearGradient></defs>
+<path class="floor" d="M120 620 460 380V620Z" fill="#06485f"/>
+<g class="cable"><path d="M318 262h34c50 0 20 150 108 150" fill="none" stroke="#0c1519" stroke-width="13"/><rect x="306" y="236" width="42" height="54" rx="7" fill="#0c1519"/><rect x="312" y="242" width="5" height="42" rx="2" fill="#40525b"/></g>
+<rect x="151" y="-20" width="34" height="118" rx="13" fill="url(#a)"/><rect x="148" y="88" width="40" height="30" rx="5" fill="#101a1f"/>
+<g><rect x="256" y="78" width="54" height="46" rx="7" fill="#101a1f"/><path d="M266 83v38M276 83v38M286 83v38M296 83v38" stroke="#33454d" stroke-width="3"/></g>
+<g class="turn" fill="none" stroke="#ffd34d" stroke-width="7" stroke-linecap="round"><path d="M245 62c14-26 60-28 76-2"/><path d="m309 62 14 0 2-15"/></g>
+<!-- side buttons, top to bottom: extra button, PTT, two flash mode buttons -->
+<rect x="127" y="138" width="18" height="30" rx="6" fill="#4a5c65"/>
+<rect x="125" y="176" width="20" height="92" rx="7" fill="#c8503c"/>
+<rect class="key sk" x="127" y="277" width="18" height="33" rx="6" fill="#4a5c65"/><rect class="key sk" x="127" y="318" width="18" height="33" rx="6" fill="#4a5c65"/>
+<path d="M152 110h148q14 0 14 14v452q0 22-22 22H160q-22 0-22-22V124q0-14 14-14Z" fill="url(#g)"/>
+<path d="M152 110h148q14 0 14 14v5q0-13-14-13H152q-14 0-14 13v-5q0-14 14-14Z" fill="#5a6d76"/>
+<rect class="led" x="162" y="134" width="76" height="9" rx="4.5"/>
+<path d="M156 154h140l10 10v124l-10 10H156l-10-10V164Z" fill="#6b5a50"/><path d="M172 164h108l14 14v96l-14 14H172l-14-14v-96Z" fill="#10191d"/><path d="M158 194h136M158 256h136" stroke="#6b5a50" stroke-width="6"/>
+<rect x="152" y="308" width="148" height="122" rx="8" fill="#0a1114"/><rect class="scr" x="160" y="317" width="132" height="104" rx="3" fill="#0d6b8c"/>
+<g id="scr" fill="#fff" font-family="ui-monospace,Consolas,Menlo,monospace" text-anchor="middle"><text id="s1" x="226" y="355" font-size="15"></text><text id="s2" x="226" y="387" font-size="21" font-weight="700"></text><rect id="s3" x="170" y="401" width="0" height="7" fill="#6fe3ff"/></g>
+<g id="keys"></g>
+<g fill="#e9f8fd" font-size="17" font-family="inherit">
+<g class="hand"><path d="M120 293H94M120 334H94M94 293v41M94 313H78" stroke="#ffd34d" stroke-width="3" fill="none"/><text x="72" y="305" text-anchor="end" font-weight="650">Hold</text><text x="72" y="327" text-anchor="end" font-weight="650">both</text></g>
+<text x="114" y="228" text-anchor="end">PTT</text><g class="turn"><text x="326" y="92" font-weight="650" fill="#ffd34d">Turn on</text></g></g>
+<g class="usb"><path d="M372 640c0-60 0-66 0-92" fill="none" stroke="#0c1519" stroke-width="13"/><rect x="350" y="500" width="44" height="54" rx="7" fill="#0c1519"/><rect x="358" y="474" width="28" height="28" fill="#c3d0d6"/><path d="M364 482v8M380 482v8" stroke="#53646c" stroke-width="5"/><path d="M372 462v-14m-8 8 8-9 8 9" stroke="#ffd34d" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M340 340h130v84H340q-8 0-8-8v-68q0-8 8-8Z" fill="#c3d0d6"/><path d="M332 404h138v20H340q-8 0-8-8Z" fill="#8fa2ab"/><rect x="356" y="424" width="32" height="7" fill="#0c1519"/><text x="346" y="380" font-size="17" font-weight="650" fill="#0c1a21">Computer</text></g>
+</svg>
+</aside>
+<main>
+<ol class="steps" id="steps"><li>Firmware</li><li>Cable</li><li>Flash mode</li><li>Flash</li><li>Done</li></ol>
+<div id="view"></div>
+<div class="help" id="help">
+<details><summary>How flashing works</summary><div><ol class="do" style="margin-top:4px">
+<li>Choose the firmware.</li><li>Plug the USB end of the cable into this computer. Leave the radio end loose.</li><li>Radio off. Hold the two buttons below PTT and switch it on. The light turns green.</li><li>Plug the cable into the radio and start. It takes under a minute.</li><li>Unplug the cable from the radio, then switch the radio off and on.</li></ol>
+<p style="margin-top:14px">Flash mode is separate from the firmware. If a flash fails or a firmware doesn't start, you can enter flash mode again and flash another file.</p></div></details>
+<details id="h-cable"><summary>My cable isn't in the list</summary><div><ul>
+<li>Unplug the USB end, wait three seconds and plug it into another USB port.</li>
+<li>Close other radio software, such as CHIRP or Baofeng Bootloader Pro.</li>
+<li><b>Windows:</b> open Device Manager and look under Ports. If the cable shows a warning sign, install the driver for its chip (Prolific PL2303, CH340, FTDI or CP210x).</li>
+<li><b>macOS:</b> if no port shows up, install the driver from the maker of the cable's chip, then restart.</li>
+<li><b>Linux:</b> give your user access to serial ports with the command below, then log out and in. On Arch the group is <code>uucp</code>.<br><code>sudo usermod -aG dialout $USER</code></li>
+<li><b>Linux with a CH340 cable:</b> the <code>brltty</code> package can take over the cable. Removing it frees the port, but don't do that if you use a braille display.</li></ul></div></details>
+<details id="h-silent"><summary>The radio isn't found</summary><div><ul>
+<li>Push the plug firmly into the radio. It needs some force to seat fully.</li>
+<li>Check that the green light is on. If the radio starts normally, switch it off and hold both buttons before you switch it on.</li>
+<li>Hold the two small buttons <b>below</b> PTT. Not PTT itself, and not the button above it.</li>
+<li>Use a charged battery.</li></ul></div></details>
+<details><summary>Go back to the original firmware</summary><div><p>Choose <b>Another file</b> in the first step and open <code>UV25Pro_NRF_401+_V0.23_250522.kdhx</code>. It is in <a href="https://baofeng.s3.amazonaws.com/Baofeng_UV-25_Plus_Firware_Update_Guide_20250526.zip" rel="noopener" target="_blank">Baofeng's update package</a>. Save that file next to this page, so you have it when there is no internet.</p></div></details>
+<details id="h-log"><summary>Technical log</summary><div><pre id="log">Nothing yet.</pre><button class="btn alt" id="copy">Copy log</button></div></details>
+<button class="link" id="practice">Practice without a radio</button>
+</div>
+</main>
+<script id="fw" type="application/json">__FW__</script>
+<script>
+__CORE__
+</script>
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s), FW = JSON.parse($('#fw').textContent), view = $('#view'), pic = $('#pic');
+const bytes = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
+const hash = async d => [...new Uint8Array(await crypto.subtle.digest('SHA-256', d))].map(x => x.toString(16).padStart(2, '0')).join('');
+const KNOWN = {
+  'ff199d6b56ac4833d01925de20f897fa5f58f558c510088adf5f1e293f0e95a5': ['Original Baofeng V0.23'],
+  [FW.v10.sha]: ['Custom firmware 1.0'], [FW.v11a.sha]: ['App installer for 1.2'], [FW.v11b.sha]: ['Custom firmware 1.2'],
+  __BROKEN__
+};
+const CABLES = [[0x067b, 'Prolific cable'], [0x1a86, 'CH340 cable'], [0x0403, 'FTDI cable'], [0x10c4, 'CP210x cable']];
+const part = (k, name) => ({ data: bytes(FW[k].b64), sha: FW[k].sha, name });
+let choice = 'v11', file = null, fileMsg = '', port = null, parts = [], cur = 0, busy = false, halt = false, demo = false, lock = null, lines = [];
+const log = s => { lines.push(new Date().toTimeString().slice(0, 8) + '  ' + s); $('#log').textContent = lines.slice(-300).join('\n'); };
+const plan = () => choice === 'v11' ? [part('v11a', 'the app installer'), part('v11b', 'firmware 1.2')] : choice === 'v10' ? [part('v10', 'firmware 1.0')] : file ? [file] : [];
+
+/* one screen at a time */
+function screen(step, picture, html, s1 = '', s2 = '') {
+  [...$('#steps').children].forEach((li, i) => { li.className = i < step ? 'past' : i === step ? 'now' : ''; i === step ? li.setAttribute('aria-current', 'step') : li.removeAttribute('aria-current'); });
+  pic.dataset.pic = picture; radio(s1, s2);
+  view.innerHTML = '<section>' + html + '</section>';
+  $('#practice').hidden = step > 0; $('#demo').hidden = !demo;
+  const h = $('h1', view); h.tabIndex = -1; if (screen.ready) { h.focus({ preventScroll: true }); (innerWidth < 821 ? main : window).scrollTo?.(0, 0); } screen.ready = 1;
+}
+const main = $('main');
+function radio(a, b, p = 0) { $('#s1').textContent = a; $('#s2').textContent = b; $('#s3').setAttribute('width', 112 * p); }
+const click = (id, f) => { const e = $('#' + id); if (e) e.onclick = f; };
+const open = id => { const d = $('#' + id); d.open = true; d.scrollIntoView({ block: 'center' }); };
+
+function stepFirmware() {
+  screen(0, 'on', `<h1>Which firmware do you want?</h1><p class="lead">Back up your channels first and charge the battery.</p>
+  <fieldset id="drop"><legend hidden>Firmware</legend>
+  <label class="opt"><input type="radio" name="fw" value="v11"><b>Version 1.2</b><span>1.0 plus a new look for the main screen and menu, and apps: signal finder, sideband, range scan, full watch, Morse and a signal log. Flashes in two parts.</span></label>
+  <label class="opt"><input type="radio" name="fw" value="v10"><b>Version 1.0</b><span>The previous version, without the apps. Flashes in one go. Known problem: no sound in dark mode.</span></label>
+  <label class="opt"><input type="radio" name="fw" value="file"><b>Another file</b><span id="fname">A .kdhx file for the UV-25 Plus, such as the original firmware. You can also drop it here.</span></label>
+  </fieldset><input type="file" id="file" accept=".kdhx" hidden><div id="fmsg"></div>
+  <div class="row"><button class="btn" id="next">Continue</button></div>`, 'UV-25 PLUS', '446.00625');
+  const draw = () => {
+    $(`[value=${choice}]`).checked = true; $('#next').disabled = choice === 'file' && !file;
+    $('#fname').textContent = file && choice === 'file' ? file.name + ' (' + file.fname + ')' : 'A .kdhx file for the UV-25 Plus, such as the original firmware. You can also drop it here.';
+    const m = $('#fmsg'); m.textContent = ''; if (choice === 'file' && fileMsg) { const p = document.createElement('p'); p.className = 'note' + (file ? '' : ' bad'); p.textContent = fileMsg; m.append(p); }
+  };
+  const take = async f => { if (!f) return; choice = 'file'; await load(f); if ($('#fname')) draw(); };
+  view.querySelectorAll('[name=fw]').forEach(r => r.onchange = () => { choice = r.value; draw(); if (choice === 'file' && !file) $('#file').click(); });
+  $('.opt:last-child', view).onclick = e => { if (e.target.name === 'fw' && choice === 'file') $('#file').click(); };
+  $('#file').onchange = e => { take(e.target.files[0]); e.target.value = ''; };
+  document.ondragover = e => { e.preventDefault(); $('#drop')?.classList.add('drag'); };
+  document.ondragleave = () => $('#drop')?.classList.remove('drag');
+  document.ondrop = e => { e.preventDefault(); $('#drop')?.classList.remove('drag'); if ($('#drop')) take(e.dataTransfer.files[0]); };
+  click('next', () => { parts = plan(); cur = 0; port && !demo ? stepMode() : stepCable(); }); draw();
+}
+async function load(f) {
+  file = null;
+  if (f.size > 200000) return void (fileMsg = 'This file has the wrong size for a UV-25 Plus.');
+  const data = new Uint8Array(await f.arrayBuffer()), sha = await hash(data), k = KNOWN[sha];
+  log(`file ${data.length} bytes, sha256 ${sha}`);
+  if (k?.[1]) return void (fileMsg = k[1]);
+  if (fileMsg = inspect(data)) return;
+  file = { data, sha, name: k ? k[0] : 'your file', fname: f.name };
+  fileMsg = k ? '' : 'This file is for the UV-25 Plus, but this tool doesn\'t know this version. Only continue if you trust where it came from.';
+  if (sha === FW.v11b.sha) fileMsg = 'The apps and new screens in 1.2 only work after the app installer. Choose Version 1.2 above to do both.';
+}
+
+function stepCable(msg = '') {
+  const can = demo || 'serial' in navigator;
+  screen(1, 'cable', !can ? `<h1>Open this page in Chrome or Edge</h1><p class="lead">This browser can't use a programming cable. Chrome, Edge and Chromium can, on Windows, macOS and Linux.</p><p>If you saved this page as a file, right-click it and choose Open with.</p><div class="row"><button class="btn alt" id="back">Back</button></div>`
+  : `<h1>Plug the cable into this computer</h1><p class="lead">Only the USB end for now. Leave the radio end loose.</p>
+  <p>Then choose the cable. Your browser shows a list of the cables it found.</p><div id="msg"></div>
+  <div class="row"><button class="btn" id="pick">Choose cable</button><button class="btn alt" id="back">Back</button></div>
+  <div class="row" style="margin-top:8px"><button class="link" id="all">Show every port</button><button class="link" id="nocable">My cable isn't in the list</button></div>`, 'UV-25 PLUS', '446.00625');
+  if (msg) note(msg);
+  const pick = async all => {
+    if (demo) { port = { demo: 1 }; return stepMode(); }
+    try { port = await navigator.serial.requestPort(all ? {} : { filters: CABLES.map(c => ({ usbVendorId: c[0] })) }); }
+    catch (e) { return note(e.name === 'NotFoundError' ? 'No cable chosen. If the list was empty, check the USB end or use Show every port.' : e.message); }
+    const i = port.getInfo(); log(`port ${i.usbVendorId?.toString(16) ?? 'no usb id'}:${i.usbProductId?.toString(16) ?? ''}`); stepMode();
+  };
+  click('pick', () => pick(false)); click('all', () => pick(true)); click('nocable', () => open('h-cable')); click('back', stepFirmware);
+}
+const note = (t, bad = 1) => { const m = $('#msg'); if (!m) return; m.innerHTML = ''; const p = document.createElement('p'); p.className = 'note' + (bad ? ' bad' : ''); p.textContent = t; m.append(p); };
+const cableName = () => demo ? 'Practice cable' : CABLES.find(c => c[0] === port?.getInfo().usbVendorId)?.[1] || 'Serial port';
+
+function stepMode() {
+  const two = parts.length > 1;
+  screen(2, 'hold', `<h1>Put the radio in flash mode</h1>${two ? `<p class="lead">Part ${cur + 1} of 2: ${parts[cur].name}.</p>` : ''}
+  <ol class="do"><li>Switch the radio <b>off</b>.<small>Keep the cable out of the radio for now.</small></li>
+  <li><b>Hold the two buttons below PTT</b> and switch the radio on.<small>The bar above the speaker turns green and the screen stays black. Let go of the buttons.</small></li>
+  <li>Plug the cable into the radio.<small>Push it in all the way.</small></li></ol>
+  <div class="row"><button class="btn" id="go">Start flashing</button><button class="btn alt" id="back">Back</button></div>${two && !cur ? '<div class="row" style="margin-top:8px"><button class="link" id="skip">Part 1 is already done and the radio said DONE</button></div>' : ''}<p id="cn" style="margin:16px 0 0;color:var(--soft)"></p>`);
+  click('skip', () => { cur = 1; stepMode(); });
+  $('#cn').textContent = 'Using: ' + cableName() + '. ';
+  const b = document.createElement('button'); b.className = 'link'; b.textContent = 'Change'; b.onclick = () => { port = null; stepCable(); }; $('#cn').append(b);
+  click('go', run); click('back', () => { if (cur) return stepInstaller(); demo ? stepCable() : stepFirmware(); });
+}
+
+async function run() {
+  if (busy) return; const fw = parts[cur]; busy = true; halt = false;
+  screen(3, 'plug', `<h1 id="t">Looking for the radio</h1><div id="body"><div class="wait" role="status">Waiting for an answer</div><p class="lead">The radio should be in flash mode, with the green light on and the cable plugged in. Flashing starts by itself.</p><div class="row"><button class="btn alt" id="stop">Stop</button><button class="link" id="nr">The radio isn't found</button></div></div>`);
+  click('stop', () => { halt = true; $('#stop').disabled = true; }); click('nr', () => open('h-silent'));
+  let err = null, writing = false;
+  try {
+    if (await hash(fw.data) !== fw.sha) throw new FlashError('file', 'The firmware in this page is damaged. Download the page again.');
+    log(`flash ${fw.name}, ${fw.data.length} bytes`);
+    try { lock = await navigator.wakeLock?.request('screen'); } catch {}
+    await flash(demo ? new PracticePort(window.practice || {}) : port, fw.data, {
+      log, stop: () => halt,
+      on(s, p) {
+        if (s === 'write') {
+          if (!writing) { writing = true; pic.dataset.pic = 'write'; $('#t').textContent = 'Flashing. Don\'t touch the radio'; $('#body').innerHTML = `<div class="pct" id="pct">0%</div><div class="bar" id="bar" role="progressbar" aria-label="Flashing" aria-valuemin="0" aria-valuemax="100"><div></div></div><p class="lead">Leave the cable in and keep this page open.</p>`; }
+          const n = Math.floor(p * 100); $('#pct').textContent = n + '%'; $('#bar').firstChild.style.width = p * 100 + '%'; $('#bar').setAttribute('aria-valuenow', n);
+        }
+      },
+    });
+  } catch (e) { err = e; log('stopped: ' + (e.kind || e.name) + ' ' + e.message); }
+  busy = false; try { lock?.release(); } catch {}
+  if (!err) return parts.length > 1 && !cur ? stepInstaller() : stepDone();
+  if (err.kind === 'stop') return stepMode();
+  stepFail(err, writing);
+}
+
+function stepFail(e, writing) {
+  const T = { open: 'The cable is in use', silent: 'The radio wasn\'t found', lost: 'The cable was disconnected', file: 'The firmware file is damaged' };
+  const D = {
+    open: 'Close other radio software, such as CHIRP or Baofeng Bootloader Pro. Then unplug the USB end, plug it back in and try again. On Linux, check the access command under "My cable isn\'t in the list".',
+    silent: 'Check that the green light is on and that the plug is all the way in. Then try again.',
+  };
+  screen(3, 'hold', `<h1></h1><p class="lead"></p>${writing ? '<p class="note">The firmware on the radio is not complete now, so it won\'t start normally. That can be fixed: flash mode still works. Put the radio in flash mode and flash again.</p>' : e.kind === 'file' ? '' : '<p>Nothing was written to the radio.</p>'}
+  <div class="row"><button class="btn" id="again">Try again</button><button class="btn alt" id="other">Choose another cable</button><button class="link" id="lg">Show log</button></div>`);
+  $('h1', view).textContent = T[e.kind] || (writing ? 'Flashing stopped' : 'The radio refused to start'); $('.lead', view).textContent = D[e.kind] || e.message;
+  click('again', () => e.kind === 'file' ? stepFirmware() : port ? stepMode() : stepCable()); click('other', () => { port = null; stepCable(); }); click('lg', () => open('h-log'));
+}
+
+function stepInstaller(help = false) {
+  screen(3, 'on', !help ? `<h1>Let the radio install the apps</h1><p class="lead">Part 1 of 2 is on the radio.</p>
+  <ol class="do"><li>The radio restarts by itself and shows the installer.<small>If it doesn't, switch it off and on without holding any buttons.</small></li><li>Wait until the screen says <b>DONE</b>.</li><li><b>Unplug the cable from the radio.</b></li></ol>
+  <div class="row"><button class="btn" id="ok">It says DONE</button><button class="btn alt" id="no">It says something else</button></div>`
+  : `<h1>What does the radio show?</h1><ul class="cases">
+  <li><b>RUN IT AGAIN</b><small>Switch the radio off and on. The installer then repeats only the parts that failed.</small></li>
+  <li><b>IN USE, NOTHING WRITTEN</b> or <b>UNKNOWN CHIP</b><small>Your radio's memory differs from what the installer expects. Take a photo of the screen and use version 1.0.</small></li>
+  <li><b>It stops at line 1</b><small>This radio can't run the apps, and nothing was written. Take the battery out and use version 1.0.</small></li>
+  <li><b>Nothing, the screen stays black</b><small>Unplug the cable, switch the radio off and take the battery out for 30 seconds. Then flash version 1.0.</small></li>
+  <li><b>The old firmware starts</b><small>The installer was not flashed. Go back and flash part 1 again.</small></li></ul>
+  <div class="row"><button class="btn" id="ok">It says DONE now</button><button class="btn alt" id="v10">Flash 1.0 instead</button><button class="btn alt" id="re">Flash part 1 again</button></div>`, 'INSTALLER', help ? '?' : 'DONE');
+  click('ok', () => { cur = 1; stepMode(); }); click('no', () => stepInstaller(true)); click('re', () => { cur = 0; stepMode(); });
+  click('v10', () => { choice = 'v10'; parts = plan(); cur = 0; stepMode(); });
+}
+
+function stepDone() {
+  const apps = parts.length > 1;
+  screen(4, 'on', `<h1>${demo ? 'That was the practice run' : 'The radio is flashed'}</h1>
+  <ol class="do"><li><b>Unplug the cable from the radio.</b><small>With the cable in, the buttons and the speaker don't work.</small></li><li>Switch the radio off and on.</li>
+  <li>Check the sound, the buttons and your channels.<small>${apps ? 'Hold the red key to open the apps.' : 'Try talking both ways with a second radio before you rely on it.'}</small></li></ol>
+  <p class="note">Baofeng's own guide ends with a reset in menu 27. That can erase your channels, so only do it if the radio behaves strangely.</p>
+  <div class="row"><button class="btn" id="more">${demo ? 'Flash a real radio' : 'Flash another radio'}</button></div>`, 'READY', '446.00625');
+  click('more', () => { if (demo) port = null; demo = false; stepFirmware(); });
+}
+
+$('#keys').innerHTML = [0, 1, 2, 3].map(r => [0, 1, 2, 3].map(c => `<rect x="${154 + c * 37}" y="${441 + r * 33}" width="33" height="27" rx="5" fill="#3a4c55"/><text x="${170.5 + c * 37}" y="${460 + r * 33}" text-anchor="middle" font-size="${r ? 15 : 13}" font-weight="700" fill="${r || c % 3 ? '#e9f8fd' : c ? '#ff6b6b' : '#4dd88a'}">${['⌂▲▼↩', '123✱', '4560', '789#'][r][c]}</text>`).join('')).join('');
+$('#practice').onclick = () => { demo = true; port = null; choice === 'file' && !file && (choice = 'v11'); parts = plan(); cur = 0; stepCable(); };
+$('#copy').onclick = async () => { try { await navigator.clipboard.writeText(navigator.userAgent + '\n' + lines.join('\n')); $('#copy').textContent = 'Copied'; } catch { getSelection().selectAllChildren($('#log')); $('#copy').textContent = 'Selected, press Ctrl+C'; } };
+addEventListener('beforeunload', e => { if (busy && !demo) e.preventDefault(); });
+stepFirmware();
+}
+</script>
+</body>
+</html>

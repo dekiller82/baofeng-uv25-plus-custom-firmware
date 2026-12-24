@@ -2,3 +2,5 @@ src/build/
 __pycache__/
 *.kdhx
 *.bin
+flasher/UV-25-Plus-flasher.html
+flasher/test/received.bin

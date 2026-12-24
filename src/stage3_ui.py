@@ -134,11 +134,11 @@ ldr r1, =0x20000630
 bx lr'''
 C['LED']='''ldr r1, =0x20002a00
 ldrb r1, [r1, #4]
-mov r2, r0
 cmp r1, #0
 beq a
-movs r2, #0
-a: movs r1, #1
+movs r0, #0
+a: mov r1, r0
+movs r5, #0
 bx lr'''
 C['PS']='''ldr r1, =0x20002a00
 ldrb r1, [r1, #4]
@@ -186,7 +186,7 @@ cmp r0, #0
 bne out
 bl #0x080050f8
 out: pop {r4, pc}'''
-# r0 of 8008918 = angle in degrees, kept for the base screen
+# r0 of 8008918 = bearing in degrees, keep it for the base screen
 C['BR']='''ldr r1, =0x20002bae
 strh r0, [r1]
 mov r1, r0
@@ -369,7 +369,7 @@ beq o
 movs r5, #0
 o: mov r0, r5
 pop {r3, r5, pc}'''
-# r3=byte index -> r1=address in the skip list of the current bank, r0=value
+# r3=byte index -> r1=address in the skip list of the current zone, r0=value
 C['SI']='''push {lr}
 bl {G}
 movs r1, #13
@@ -423,7 +423,7 @@ strb r0, [r1]
 bad: movs r0, #0
 bl #0x080020f4
 pop {r3, r6, r7, pc}'''
-# determine sizes and place
+# measure and place
 FIX={'G':None}
 def size(n,L,a=0x08010000):
     s=C[n]
@@ -439,16 +439,18 @@ EXT=['tick','hold','key','scanpill']
 dummy={k:0x08010000 for k in list(C)+['G']+EXT}
 sz={n:len(sub(n,dummy,0x08010000)) for n in C}; asmn=list(sz)
 for n,(k,al) in CS.items(): sz[n]=k
-print('total',sum(sz.values()),'C',sum(k for k,_ in CS.values()),'free',sum(b-a for a,b in FREE))
+print('totaal',sum(sz.values()),'C',sum(k for k,_ in CS.values()),'vrij',sum(b-a for a,b in FREE))
 L={}; free=[[ (a+3)&~3,b] for a,b in FREE]; miss=[]
 for n in sorted(sz,key=lambda n:-sz[n]):
     c=[f for f in free if f[1]-f[0]>=sz[n]]
     if not c: miss.append((n,sz[n])); continue
     f=min(c,key=lambda f:f[1]-f[0]); L[n]=f[0]; f[0]=(f[0]+sz[n]+3)&~3
-print('left over',sorted([f[1]-f[0] for f in free if f[1]>f[0]])[::-1])
-if miss: print('DOES NOT FIT',miss,sum(k for _,k in miss)); print(sorted(CS.items(),key=lambda x:-x[1][0])); raise SystemExit(1)
+print('over',sorted([f[1]-f[0] for f in free if f[1]>f[0]])[::-1])
+if miss: print('PAST NIET',miss,sum(k for _,k in miss)); print(sorted(CS.items(),key=lambda x:-x[1][0])); raise SystemExit(1)
 L['G']=L['GS']+4
-blob,sym=cbuild.link({n:L[n] for n in CS},{'as_bank':L['GS'],'as_RD':L['RD'],'as_CL':L['CL']})
+import zlib
+ABI=0x55560000|zlib.crc32(repr(sorted((k,L[k]) for k in CS)).encode())&0xffff|1; L['ABI']=ABI
+blob,sym=cbuild.link({n:L[n] for n in CS},{'ABI_':ABI-1,'as_bank':L['GS'],'as_RD':L['RD'],'as_CL':L['CL']})
 for n in CS: p[L[n]-B:L[n]-B+len(blob[n])]=blob[n]
 for k in sym: L[k]=sym[k]
 print({k:hex(v) for k,v in L.items()})
@@ -458,7 +460,7 @@ for a,b in FREE: used.append((a,b))
 J=lambda n:'bl #0x%x'%L[n]
 # language
 put(0x08007cb6,J('LG'),4); put(0x080102fa,'nop',2)
-# banks
+# zones
 put(0x080029c2,J('GL')+'\nmovs r1, #0x19',6)
 put(0x0800777a,J('G1')+'\nmovs r2, #0x19',6); put(0x08007842,J('G1')+'\nmovs r2, #0x64',6)
 for a in(0x08007e8a,0x0800e626,0x0800ffb8,0x0801183a): put(a,J('G')+'\nmovs r1, #0x19',6)
@@ -485,15 +487,15 @@ for a in(0x08003a8a,0x0800bab6,0x0800e296,0x0800e2a4,0x0800ca1a,0x0800ca0e): put
 # scan
 put(0x08002f5e,J('SF'),4); put(0x0800c5f8,J('SK')+'\nnop',6)
 put(0x08003ae8,J('H'),4); put(0x0800e312,J('W'),4)
-# dark mode + power saving
+# dark mode + power
 put(0x08002108,J('BQ'),4); put(0x0801376e,J('VO'),4); put(0x0801378e,J('VO'),4); put(0x0801370c,J('V1'),4)
-put(0x0800ab22,J('BL'),4); put(0x08011ce6,J('LED'),4); put(0x0800ce5c,J('PS'),4)
+put(0x0800ab22,J('BL'),4); put(0x0800ace2,J('LED'),4); put(0x0800ad2e,J('LED'),4); put(0x0800ce5c,J('PS'),4)
 assert p[0x080029b6-B:0x080029bc-B].hex()=='002010bd0000'; put(0x080029b6,'wfi\nmovs r0, #0\npop {r4, pc}',6)
-# keys
+# messages + keys
 put(0x0800a076,J('K')+'\nstr r0, [r4, #4]\nb #0x0800a01e',8); put(0x08010b46,J('KH'),4); put(0x08010b04,J('DK'),4)
 put(0x08004cf6,J('BR'),4)
-put(0x08004d3a,'nop',2) # direction dot always on the rim, also nearby
-# receive 18-999 MHz (transmit table 080168a8 stays as it was)
+put(0x08004d3a,'nop',2) # bearing dot always on the edge, also close by
+# receive 18-999 MHz (the transmit table at 080168a8 is not changed)
 assert p[0x080166f4-B:0x080166fe-B].hex()=='01013602000104000620'
 p[0x080166f4-B:0x080166fe-B]=bytes.fromhex('01001802000104000999'); used.append((0x080166f4,0x080166fe))
 # AM below 30 MHz too when bandwidth is Wide
@@ -513,7 +515,7 @@ pop {pc}
 put(0x0800f24e,'ldr r1, [pc, #0x28]',2); put(0x0800f254,'ldr r1, [pc, #0x24]',2)
 put(0x0800f25c,'blo #0x0800f26e',2); put(0x0800f260,'bne #0x0800f272',2)
 # redirect every call to the old screen routines
-MAP={0x080040f0:None,0x0800438c:'panel',0x08004674:'scr',0x08005e08:'clear5e08',0x08005c58:'icons',0x0800608c:'icon1',0x08006118:'txbar',0x080059dc:'rxbar',0x08005f28:'status',0x08003f98:'batt',0x08005364:'boot',0x0800a4e0:None}
+MAP={0x080040f0:None,0x0800438c:'panel',0x08004674:'scr',0x08005e08:'clear5e08',0x08005c58:'icons',0x0800608c:'icon1',0x08006118:'txbar',0x080059dc:'rxbar',0x08005f28:'status',0x08003f98:'batt',0x08005364:'boot',0x0800ab4c:'menu',0x08005124:'eb',0x08003848:'ar',0x080052c0:'ef',0x08005a4c:'foot',0x08004548:'txf',0x0800a4e0:None}
 inC=lambda x: any(a<=x<b for a,b in FREE)
 cnt={}
 for a in range(0x080010c0,0x08016560,2):
@@ -523,15 +525,15 @@ for a in range(0x080010c0,0x08016560,2):
     off=((h1&0x7ff)<<12|(h2&0x7ff)<<1); off-=(1<<23) if off&(1<<22) else 0
     t=a+4+off
     if t in MAP: put(a,J(MAP[t]) if MAP[t] else 'nop\nnop',4); cnt[hex(t)]=cnt.get(hex(t),0)+1
-    elif inC(t) and p[a-B:a-B+4]==o[a-B:a-B+4] and t>=0x080040f0: print('REFERS TO FREED CODE',hex(a),hex(t))
+    elif inC(t) and p[a-B:a-B+4]==o[a-B:a-B+4] and t>=0x080040f0: print('POINTS INTO FREE SPACE',hex(a),hex(t))
 print('redirected',cnt)
 for a in(0x08005690,0x080040dc,0x08006108): p[a-B:a-B+4]=A('nop\nnop',a) # header is already part of panel
-# always show the transmit frequency large; status colour
+# always show the transmit frequency large; status bar color
 put(0x080062c8,'b #0x080062e4',2)
 for a in range(0x08002098,0x08006300,4):
-    if o[a-B:a-B+4]==b'\x14\x9d\0\0' and not inC(a): p[a-B:a-B+4]=struct.pack('<I',0x0926); used.append((a,a+4)); print('bar',hex(a))
+    if o[a-B:a-B+4]==b'\x14\x9d\0\0' and not inC(a): p[a-B:a-B+4]=struct.pack('<I',0); used.append((a,a+4)); print('bar',hex(a))
 put(0x08003fbe,'movs r3, #0x3f',2); put(0x08005ef4,'subs r1, #2',2); put(0x08005ea8,'subs r2, #2',2)
 assert len(p)==len(o); d=[i+B for i in range(len(p)) if p[i]!=o[i]]
 bad=[x for x in d if not any(a<=x<b for a,b in used)]; assert not bad,[hex(x) for x in bad[:9]]
-open('v8_plain.bin','wb').write(p); e=crypt(bytes(p)); open('v8.kdhx','wb').write(e); assert crypt(e)==bytes(p)
-import json; json.dump(L,open('v8.json','w')); print('changed',len(d),'size',len(e),'chunks',(len(e)+1023)//1024)
+open('fw_plain.bin','wb').write(p); e=crypt(bytes(p)); open('fw.kdhx','wb').write(e); assert crypt(e)==bytes(p)
+import json; json.dump(L,open('fw.json','w')); print('changed',len(d),'size',len(e),'chunks',(len(e)+1023)//1024)

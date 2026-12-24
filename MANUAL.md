@@ -1,16 +1,14 @@
 # Manual
 
-For firmware 1.0 on the Baofeng UV-25 Plus. Back to the [README](README.md).
+For firmware 1.2 on the Baofeng UV-25 Plus. Back to the [README](README.md).
 
 - [Flashing](#flashing)
-- [Going back to stock](#going-back-to-stock)
 - [First check](#first-check)
 - [Key overview](#key-overview)
 - [Main screen](#main-screen)
 - [Scanning](#scanning)
 - [Spectrum scope](#spectrum-scope)
-- [Last heard](#last-heard)
-- [Nearby catcher](#nearby-catcher)
+- [Apps](#apps): [signal finder](#1-signal-finder), [sideband](#2-sideband-usb), [range scan](#3-range-scan), [full watch](#4-full-watch), [Morse decoder](#5-morse-decoder), [signal log](#6-signal-log), [nearby catcher](#7-nearby-catcher)
 - [Back to base](#back-to-base)
 - [SOS light](#sos-light)
 - [Dark mode](#dark-mode)
@@ -20,22 +18,7 @@ For firmware 1.0 on the Baofeng UV-25 Plus. Back to the [README](README.md).
 
 ## Flashing
 
-Download the firmware first, see [Install](README.md#install). Back up your channels and start with a full battery.
-
-1. Turn the radio **off** and unplug the programming cable.
-2. Open **Baofeng Bootloader Pro** on the PC. It is in Baofeng's update package.
-3. Select `UV25Pro_V0.23_SHTF_1.0.kdhx`.
-4. Hold the **two buttons below PTT** (SK2 and SK3) and turn the radio **on**. The light turns green.
-5. Connect the programming cable and choose its COM port.
-6. Click **Manual update** and wait until it is done. Don't unplug anything.
-7. **Unplug the programming cable** and restart the radio.
-
-> [!NOTE]
-> Baofeng's own guide ends with a reset through menu 27. A reset can erase your channels and settings, so only do it if the radio behaves strangely, and only with a backup.
-
-## Going back to stock
-
-Follow the same steps with Baofeng's original `UV25Pro_NRF_401+_V0.23_250522.kdhx`. The two buttons start a separate flash mode that this firmware doesn't touch, so this should also work when the custom firmware doesn't start.
+Installing, updating, going back to stock and fixing a radio that stays black are all in **[FLASHING.md](FLASHING.md)**.
 
 ## First check
 
@@ -43,7 +26,8 @@ Check these before you rely on the radio:
 
 1. Sound and all buttons, with the programming cable **unplugged**.
 2. Talking both ways with a second radio, on channels you really use.
-3. Scanning: let the second radio transmit, first close by, then from far away.
+3. The apps: hold the **red key**. You should see a list of seven. If nothing happens, flash both parts again.
+4. Scanning: let the second radio transmit, first close by, then from far away.
 
 ## Key overview
 
@@ -55,12 +39,13 @@ Check these before you rely on the radio:
 | **1** | Live signal meter on/off |
 | **2** | Spectrum scope |
 | **3** | Fast or normal scan |
-| **4** | Last heard |
+| **4** | [Signal log](#6-signal-log) |
 | **5** | SOS light |
-| **6** | Nearby catcher |
+| **6** | [Nearby catcher](#7-nearby-catcher) |
 | **7** | Back to base |
 | **8** | Transmit power (stock function) |
 | **9** | Dark mode on/off |
+| **Red** | [Apps](#apps) |
 
 Any key that has no function inside a tool closes that tool.
 
@@ -68,11 +53,11 @@ Any key that has no function inside a tool closes that tool.
 
 ![Main screen while receiving](docs/img/main_rx.png)
 
-The active channel is large, the other one is small and grey. From left to right, the line above it shows:
+A and B each have a card. The active one is larger, with a cyan bar on the side. From left to right, the top line of a card shows:
 
 | Label | Meaning |
 |---|---|
-| `A 001` / `A VFO` | Slot and channel number, or VFO |
+| `A` `CH 001` / `A` `VFO` | Slot and channel number, or VFO |
 | `H` `M` `L` | High, medium or low transmit power |
 | `W` `N` | Wide or narrow |
 | `AM` | Receiving in AM |
@@ -80,6 +65,8 @@ The active channel is large, the other one is small and grey. From left to right
 | `CT` `DC` | CTCSS or DCS tone |
 | `R` `T` | Reverse or talkaround |
 | Right side | Zone name |
+
+While you transmit, the bar is orange and says `TX`.
 
 The number beside the bar is the signal strength in dBm: `-085` is stronger than `-110`. It isn't calibrated. With the **live meter** (hold **1**) it also runs when nobody is transmitting.
 
@@ -109,17 +96,113 @@ Hold **2**. The top half shows the signals now, the bottom half shows the past. 
 | **0** | Tune to the strongest signal and close (VFO only) |
 | **PTT** or another key | Close |
 
-## Last heard
+## Apps
 
-![Last heard](docs/img/last_heard.png)
+![Apps](docs/img/apps.png)
 
-Hold **4**. Shows the last 7 channels that had a signal, newest first, and how many minutes ago. The list is cleared when you turn the radio off.
+Hold the **red key** on the main screen, then press the number of the app. **Red** closes it again. The radio doesn't scan or listen to your channels while an app is open, except in full watch.
 
-## Nearby catcher
+Several apps can put a frequency in the VFO. That **overwrites the frequency you had there**.
+
+### 1. Signal finder
+
+![Signal finder](docs/img/finder.png)
+
+For walking to a transmitter. It beeps faster and higher as the signal gets closer to the strongest level so far, and lowers the sensitivity by itself when you are near.
+
+| Key | Function |
+|:---:|---|
+| **0** | Forget the peak and start again |
+| **1** / **2** | Go to 121.5 or 406.03 MHz (emergency beacons) |
+| **3** | Back to your own channel |
+| **5** | Beeps on/off |
+
+Hold the radio against your chest and turn around slowly. The signal is weakest when your body is between you and the transmitter.
+
+### 2. Sideband (USB)
+
+![Sideband](docs/img/sideband.png)
+
+Listens to upper sideband, for example on CB. **Experimental:** it may only give noise, because it isn't confirmed that the radio chip can do this.
+
+| Key | Function |
+|:---:|---|
+| **Up / down** | Tune |
+| **1** – **5** | Step: 10, 50, 100, 1000 or 5000 Hz |
+| **7** | Narrow or wide |
+| **0** | Put the frequency in the VFO and close |
+
+### 3. Range scan
+
+![Range scan](docs/img/range.png)
+
+Scans everything between two frequencies, also what isn't in your channel list. Press **1** – **7** for a preset, or **0** to type your own range: three digits from, three digits to, in MHz.
+
+| Preset | Range | Step |
+|---|---|---|
+| **1** Airband | 118–137 MHz | 8.33 kHz |
+| **2** 2 m ham | 144–146 MHz | 12.5 kHz |
+| **3** Marine | 156–162.025 MHz | 25 kHz |
+| **4** 70 cm ham | 430–440 MHz | 12.5 kHz |
+| **5** PMR446 | 446.00625–446.19375 MHz | 12.5 kHz |
+| **6** CB | 26.965–27.405 MHz | 10 kHz |
+| **7** VHF all | 136–174 MHz | 12.5 kHz |
+
+While scanning:
+
+| Key | Function |
+|:---:|---|
+| **Up / down** | Leave this signal and go on |
+| **9** | Ignore this signal until you close the app |
+| **5** | Next step size, from 5 to 25 kHz |
+| **0** | Put the frequency in the VFO and close |
+| **#** | Choose another range |
+
+`SWEEP` counts the rounds. PMR446 takes about 0.1 second per round, 70 cm about 3.5 and the airband about 10 (calculated). A short transmission in a large range can be missed, so use a small range or a larger step.
+
+### 4. Full watch
+
+![Full watch](docs/img/watch.png)
+
+Listens to A, B and two priority channels in turn. When P1 or P2 becomes active, it takes over from A and B.
+
+| Key | Function |
+|:---:|---|
+| **1** / **2** | Save channel A as P1 or P2. They stay saved after power-off |
+| **0** | Put the active frequency in the VFO and close |
+
+It ignores CTCSS and DCS tones, so it opens on any signal.
+
+### 5. Morse decoder
+
+![Morse decoder](docs/img/morse.png)
+
+Shows Morse as text and adapts to the speed. It needs a strong, clean signal that switches on and off, such as a beacon.
+
+| Key | Function |
+|:---:|---|
+| **0** | Clear the text |
+| **5** | Sound on/off |
+
+### 6. Signal log
+
+![Signal log](docs/img/signal_log.png)
+
+Also opens with hold **4**. Keeps the last 1000 or so signals from normal listening and scanning, newest first, also when the radio is off. The same station is logged once per five minutes.
+
+| Key | Function |
+|:---:|---|
+| **Up / down** | Page |
+| **1** – **7** | Put that frequency in the VFO and close |
+| **0** twice | Clear the whole log |
+
+The time comes from GPS. Without GPS you see `+12m`: 12 minutes after the radio was switched on. A grey `-1` means one power-on ago.
+
+### 7. Nearby catcher
 
 ![Nearby catcher](docs/img/catcher.png)
 
-Hold **6** and hold the radio close to one that is transmitting. It switches between VHF and UHF by itself. When it finds the frequency, it beeps, goes to VFO and tunes to it.
+Also opens with hold **6**. Hold the radio close to one that is transmitting. It switches between VHF and UHF by itself. When it finds the frequency, it beeps, goes to VFO and tunes to it.
 
 - It works from about 50 to 300 MHz and from 300 to 660 MHz, on strong signals close by.
 - It **overwrites the frequency you had in VFO**.
@@ -150,7 +233,7 @@ Hold **5**. The screen turns white, and the backlight and LED flash SOS in Morse
 
 ## Dark mode
 
-Hold **9**. The screen and LED go dark, but the radio keeps working. Hold **9** again to go back.
+Hold **9**. The screen and LED go dark, but the radio keeps working and you still hear it. Hold **9** again to go back.
 
 ## Zones for A and B
 
@@ -179,4 +262,5 @@ On strong AM signals the radio turns its gain down, so the sound shouldn't disto
 | Screen is black but the radio works | Hold **9**: dark mode is on |
 | A channel is never scanned | Hold **0**, and check that scanning is on for that channel |
 | Patcher says the file is wrong | Use the original V0.23 file, not an older or already patched one |
-| Radio doesn't start after flashing | [Go back to stock](#going-back-to-stock) |
+| Hold red does nothing, or the screen looks like version 1.0 | The apps and screens aren't installed. Flash part 1 and part 2 again |
+| Radio stays black after flashing | [Take the battery out and flash again](FLASHING.md#the-radio-stays-black-or-doesnt-turn-on) |

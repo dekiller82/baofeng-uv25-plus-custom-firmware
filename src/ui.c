@@ -8,7 +8,7 @@ typedef unsigned char u8; typedef unsigned short u16; typedef unsigned u32; type
 #define POS ((u8*)0x200027d0)
 #define GR ((u8*)0x200027e9)
 #define REC(s) ((u8*)0x20000788+30*(s))
-#define BAR 0x0926
+#define BAR 0
 #define DIM 0x2945
 #define ACC 0x07ff
 #define GREY 0xad75
@@ -23,7 +23,7 @@ extern void fw_bigfreq(u32 x,u32 y,u32 f,u32 c);
 extern void fw_area(u32 m); extern void fw_lock(void),fw_gps(void),fw_batt(void);
 extern void fw_radio(void),fw_wake(void),fw_light(void),fw_entry0(void),fw_vfo1(void),fw_vfo2(void);
 extern u32 fw_rssi(void); extern u32 fw_band(u32 f); extern void fw_tune(u32 f); extern void fw_rxon(u32 v);
-extern void fw_us(u32 n); extern void fw_spk(u32 v); extern void fw_led(u32 v); extern void fw_beep(u32 v); extern void fw_bl(u32 v);
+extern void fw_us(u32 n); extern void fw_amp(u32 v),fw_grn(u32 v),fw_red(u32 v); extern void fw_beep(u32 v); extern void fw_bl(u32 v);
 extern void fw_gset(u32 p,u32 b),fw_gclr(u32 p,u32 b);
 extern void fw_pic(u32 y,u32 x,u32 w,u32 h,void*p); extern void fw_ms(u32 n);
 extern u32 as_bank(u32 z,u32 slot); extern void as_RD(void),as_CL(void);
@@ -45,9 +45,11 @@ SEC u32 pill(u32 y,u32 x,const char*s,u32 bg){
 SEC void clean(char*d,const u8*p,u32 n){ u32 i; for(i=0;i<n&&p[i]>=32&&p[i]<127;i++)d[i]=p[i]; d[i]=0;}
 SEC u32 top(u32 a,u32 slot){ if(!a&&slot==ACT) return slot?111:31; return (slot&&!a)?160:31;}
 
+SEC u32 ov(u32 e,u32 a);
 /* header line: slot + channel, properties, zone */
 SEC void head(u32 a,u32 slot){
   char b[24]; u8*r=REC(slot); u32 big=!a&&slot==ACT,y=top(a,slot),x,c,v=S->vfo[slot]; const char*m=T_mode; u32 bg=big?0x0a2c:DIM;
+  if(ov(6,a|slot<<1)) return;
   fw_fill(y,0,320,20,bg); y+=2;
   c=(F1==3&&slot==ACT)?H16(0x20000694):B8(slot?0x2000067c:0x2000067a);
   fw_sprintf(b,v?K1:K2,c+1); b[0]+=slot; x=pill(y,6,b,big?ACC:GREY)+2;
@@ -66,10 +68,21 @@ SEC void meter(u32 y,u32 n,const char*s,u32 tx){
   t16(y,276,s,0,0xffff);}
 SEC u32 my(u32 a,u32 slot){return top(a,slot)+((!a&&slot==ACT)?(slot?106:105):55);}
 #define IDLE "     "
+extern void fw_menu(u32 t),fw_foot(void),fw_eb(void),fw_ef(void);
+/* 5..12: new screens from the module; without the module the older screen is used */
+SEC void mm(u32 a,u32 slot,u32 n,const char*s,u32 tx){ u32 v[5]; v[0]=a;v[1]=slot;v[2]=n;v[3]=(u32)s;v[4]=tx; if(!ov(7,(u32)v)) meter(my(a,slot),n,s,tx); }
+void menu(u32 t){ if(S->app||!ov(10,t)) fw_menu(t); }
+/* clearing part of the screen means the cards must be redrawn */
+void ar(u32 m){ S->z2=3; fw_area(m); }
+void eb(void){ if(!ov(15,0)) fw_eb(); }
+void ef(void){ if(!ov(16,0)) fw_ef(); }
+void foot(void){ if(!ov(11,0)) fw_foot(); }
+void txf(u32 x,u32 y,u32 f,u32 c){ if(!ov(12,f)) fw_bigfreq(x,y,f,c); }
 void panel(u32 a,u32 ch,u32 slot){
   char b[16]; u8*r=REC(slot); u32 big=!a&&slot==ACT,y,x,f=fw_get32(r);
   if(S->app) return;
-  S->vfo[slot]=ch==0xffff; head(a,slot); y=top(a,slot)+24;
+  S->vfo[slot]=ch==0xffff; if(ov(5,a|slot<<1|ch<<8)) return;
+  head(a,slot); y=top(a,slot)+24;
   if(big){ y=slot?135:55; fw_bigfreq(20,y,f,0xffff); y+=slot?47:49; }
   x=8;
   if(ch==0xffff) x=t24(y,x,KV,GREY);
@@ -80,17 +93,17 @@ void panel(u32 a,u32 ch,u32 slot){
 void scr(u32 a){
   u32 s,v;
   if(S->app) return;
-  if(!a&&S->last!=ACT+1) fw_area(2);
+  if(!a&&S->last!=ACT+1){ S->z2=3; if(!ov(17,0)) fw_area(2); }
   S->last=a?0:ACT+1;
   for(s=0;s<2;s++) if(!a||s==ACT){
-    v=B8(0x20000762)>>(4*s)&15; panel(a,v==1?B8(s?0x2000067c:0x2000067a):0xffff,s); meter(my(a,s),0,IDLE,0);}
+    v=B8(0x20000762)>>(4*s)&15; panel(a,v==1?B8(s?0x2000067c:0x2000067a):0xffff,s); mm(a,s,0,IDLE,0);}
 }
-void clear5e08(u32 a){ if(!S->app){fw_area(2); S->last=a?0:ACT+1;} }
+void clear5e08(u32 a){ if(!S->app){fw_area(2); S->last=a?0:ACT+1; S->z2=3;} }
 void icons(u32 slot,u32 b){ if(slot==ACT&&b!=1&&F1!=2&&!S->app) head(0,slot); }
 void icon1(u32 slot){ icons(slot,0); }
 /* transmit meter (6118) and receive bar (59dc): only clear, or show transmit */
-void txbar(u32 lv,u32 r1,u32 r2){ u32 s=r2?1:0; if(!S->app) meter(my(F1==2,s),lv*26/10,lv?" TX  ":IDLE,1); }
-void rxbar(u32 lv,u32 sl){ if(!lv&&!S->app) meter(my(F1==2,sl&15?1:0),0,IDLE,0); }
+void txbar(u32 lv,u32 r1,u32 r2){ u32 s=r2?1:0; if(!S->app) mm(F1==2,s,lv*26/10,lv?" TX  ":IDLE,1); }
+void rxbar(u32 lv,u32 sl){ if(!lv&&!S->app) mm(F1==2,sl&15?1:0,0,IDLE,0); }
 /* status bar */
 const u8 icp[5]={2,3,0,5,1}; const u8 icx[5]={84,106,128,250,230};
 void status(void){
@@ -104,14 +117,21 @@ void status(void){
   for(i=0;i<5;i++) fw_mono(9,icx[i],16,16,(void*)(0x08018190+32*icp[i]),BAR,m>>i&1?(i==0?ACC:0xffff):BAR);
   fw_lock(); fw_gps();
 }
-void batt(void){ char b[8]; u32 v; if(S->app||F1==1) return; fw_batt(); v=B8(0x20000568)*492u/1000-3; fw_sprintf(b,"%d.%dV",v/10,v%10); t16(9,40,b,BAR,0xffff);}
+void batt(void){ char b[8]; u32 v; if(S->app||F1==1) return; fw_batt(); v=B8(0x20000568)*492u/1000-3; fw_sprintf(b,"%d.%dV",v/10,v%10); if(!ov(9,(u32)b)) t16(9,40,b,BAR,0xffff);}
 
+/* background module in RAM: checked at startup, then called through one entry */
+#define BG 0x20002c00
+extern u8 ABI_[];
+#define ABI ((u32)ABI_)
+typedef u32 (*Ov)(u32,u32);
+SEC u32 ov(u32 e,u32 a){ return *(volatile u32*)BG==ABI?((Ov)(BG+17))(e,a):0; }
 SEC u32 rxslot(void){ return B8(0x2000062a)==1?!ACT:ACT; }
 SEC void note(void){
   u32 s=rxslot(),f=fw_get32(REC(s)),i; Log*g=S->g;
   for(i=0;i<6&&g[i].f!=f;i++);
   for(;i;i--) memcpy(g+i,g+i-1,sizeof(Log));
   g->f=f; g->t=S->t; g->n[0]=0; if(!S->vfo[s]) memcpy(g->n,REC(s)+14,12);
+  ov(3,0);
 }
 SEC void title(const char*s){ fw_area(2); fw_fill(30,0,320,20,0x0a2c); t16(32,8,s,0x0a2c,ACC); }
 SEC void showlog(void){
@@ -153,27 +173,16 @@ SEC void scope(void){
   S->x=x;
 }
 SEC void restart(void){ S->x=S->row=S->pk=0; title("SCOPE"); label(); }
-/* nearby transmitter: frequency counter in the chip, alternating VHF and UHF input */
-SEC void cnton(void){ S->n=0; fw_wr(0x32,0x0244); fw_wr(0x32,0x0245); }
-SEC void path(void){ fw_path(0,0); fw_path(S->path,1); t16(120,140,S->path?"UHF":"VHF",0,ACC); S->f=0; S->bit=0; cnton(); }
-SEC void quit(void);
-SEC void catch(void){
-  u32 r,f,d;
-  if(++S->n<20) return;
-  r=fw_rd(0x0d);
-  if(!(r&0x8000)){
-    f=(r&0x7ff)<<16|fw_rd(0x0e); d=f-S->f+50; S->f=f; cnton();
-    if(d<100&&(S->path?f-30000000<36000000:f-5000000<25000000)){
-      f=(f+312)/625*625;
-      fw_rxon(0); fw_tune(f); fw_rxon(1); fw_us(6000);
-      if(fw_rssi()>=110&&fw_band(f)){
-        if(B8(0x2000067d)) fw_mode();
-        fw_put32(f,(void*)0x2000060d); fw_vfo1(); fw_vfo2(); quit(); fw_beep(4); return; }
-    }
-    if(++S->bit<4) return;
-  } else if(S->n<60) return;
-  S->path^=1; path();
+u32 image(u32 a,u32 d,u32 max){
+  u32*h=(u32*)d,c=~0,i,n; u8*p;
+  fw_flash(a,h,max); n=h[2]&0xffff;
+  if(h[0]==ABI&&n>=16&&n<=max){
+    for(p=(u8*)d+8;n>8;n--){ c^=*p++; for(i=0;i<8;i++) c=c&1?c>>1^0xedb88320:c>>1; }
+    if(c==h[1]) return 1;
+  }
+  h[0]=0; return 0;
 }
+SEC void quit(void);
 /* back to base: stored in the free part of the settings flash, next slot each time */
 #define BA 0xa300
 SEC void base(u32 save){
@@ -204,37 +213,39 @@ SEC void morse(void){
   if(++S->bit>=34) S->bit=0;
   u32 on=S->bit<27&&(0x05477715u>>S->bit&1);
   if(on) fw_gset(0x48000000,0x10); else fw_gclr(0x48000000,0x10);
-  fw_led(on?5:6);
+  fw_red(on); fw_grn(on);
 }
 SEC void quit(void){
   u32 a=S->app; S->app=0;
-  if(a==4) fw_wr(0x32,0x0244);
-  if(a==1||a==4) RXS=0; else fw_led(6);
+  if(a==4) ov(4,0);
+  if(a==1||a==4) RXS=0;
+  if(a==2){ fw_red(0); fw_grn(0); }
   fw_light(); fw_area(0); as_RD();
 }
 void tick(void){
   u32 a=S->app,rx; S->t++;
   agc();
-  if(a==1||a==4){ if(!F0&&!F1){ if(a==1)scope(); else catch(); return;} quit(); a=0; }
+  if(a==1||a==4){ if(!F0&&!F1){ if(a==1)scope(); else ov(1,0); return;} quit(); a=0; }
   fw_radio();
   if(a==2) morse();
   if(a==5&&++S->cnt>=200){ S->cnt=0; showbase(); }
   rx=RXS==4&&!F0&&(F1==0||F1==3);
   if(rx&&!S->was) note();
   S->was=rx;
-  if((rx||(S->live&&!F0&&!F1))&&!S->app&&++S->cnt>=20){ char b[8]; u32 r; if(S->live)fw_wake(); r=fw_rssi()+10*S->gi; S->cnt=0; fw_sprintf(b,"-%03d",160-r/2); r=r<40?0:(r-40)/6; meter(my(0,rxslot()),r>26?26:r,b,0);}
+  if((rx||(S->live&&!F0&&!F1))&&!S->app&&++S->cnt>=20){ char b[8]; u32 r; if(S->live)fw_wake(); r=fw_rssi()+10*S->gi; S->cnt=0; fw_sprintf(b,"-%03d",160-r/2); r=r<40?0:(r-40)/6; mm(0,rxslot(),r>26?26:r,b,0);}
 }
-/* scan: update channel number and name, the full screen comes from the normal routine */
+/* scan: update number and name, the full screen comes from the normal routine */
 void scanpill(u32 ch,u8*n){
-  char b[16]; u32 y; if(S->app||(++S->z1&1)) return;
+  char b[16]; u32 y; if(S->app||++S->z1<3) return; S->z1=0;
+  { u32 v[2]; v[0]=ch; v[1]=(u32)n; if(ov(8,(u32)v)) return; }
   y=top(0,ACT); fw_sprintf(b,K2,ch+1); b[0]+=ACT; pill(y+2,6,b,ACC);
-  clean(b,n,12); y=ACT?184:104; { u32 x=t24(y,8,b,ACC); fw_fill(y,x,136-(x>136?136:x),25,0); }
 }
 void hold(u32 d);
 /* returns 1 when the key was handled */
 u32 key(u32*ev){
   u32 a=S->app,c=ev[1],d=ev[0]-'0',f;
-  if(!a){ if(c==0x0c&&!F1){ hold(0); return 1; } return 0; }
+  if(!a){ if(c==0x0c&&!F1){ hold(0); return 1; } return c==0x2b&&!F1?ov(0,0):0; }
+  if(a==4&&ov(2,(u32)ev)) return 1;
   if(a==1){
     f=steps[S->step]*5000;
     if(c-0x13<4){S->mid+=c<0x15?f:-f; restart(); return 1;}
@@ -251,21 +262,17 @@ void hold(u32 d){
   u8*z=(u8*)0x20002a00; u32 v;
   if(F1||d==8||d>9) return;
   fw_entry0();
+  if(d==6){ if(!ov(0,7)) fw_beep(0); return; }
+  if(d==4&&ov(0,6)) return;
   if(d==0) as_CL();
   else if(d==1) S->live^=1;
-  else if(d==3||d==9){ z+=d==3?3:4; v=*z^=1; fw_led(0); fw_bl(1); as_RD(); fw_beep(v?0:4); return; }
-  else { S->app=d==2?1:d==5?2:d==6?4:d==7?5:3; S->cnt=S->bit=S->row=0;
-    if(d==2||d==6){ fw_wake(); fw_spk(0); RXS=0; fw_led(6); }
-    if(d==2){ S->mid=fw_get32(REC(ACT)); if(!S->step)S->step=2; restart(); return; }
+  else if(d==3||d==9){ z+=d==3?3:4; v=*z^=1; fw_red(0); fw_grn(0); fw_bl(1); as_RD(); fw_beep(v?0:4); return; }
+  else { S->app=d==2?1:d==5?2:d==7?5:3; S->cnt=S->bit=S->row=0;
+    if(d==2){ fw_wake(); fw_grn(0); RXS=0; fw_amp(6); S->mid=fw_get32(REC(ACT)); if(!S->step)S->step=2; restart(); return; }
     if(d==5){ fw_fill(0,0,320,240,0xffff); fw_text(108,140,"SOS",25,0xffff,0xf800,0); return; }
-    if(d==6){ title("NEARBY CATCHER"); t24(180,60,"HOLD IT CLOSE",GREY); S->path=0; path(); }
-    else if(d==7){ if(!S->bok) base(0); showbase(); }
+    if(d==7){ if(!S->bok) base(0); showbase(); }
     else showlog(); }
   fw_beep(4);
 }
-/* boot logo without the separate voltage screen */
-void boot(void){
-  u32 y; u8*b=(u8*)0x200013c0;
-  for(y=0;y<240;y+=4){ fw_flash(0x100000+y*640,b,2560); fw_pic(y,0,320,4,b); }
-  fw_bl(1); fw_ms(100);
-}
+/* startup without a logo: clear the screen, load the module */
+void boot(void){ fw_fill(0,0,320,240,0); image(0x171000,BG,2048); fw_bl(1); }

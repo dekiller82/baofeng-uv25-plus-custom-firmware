@@ -6,9 +6,11 @@ here=os.path.dirname(os.path.abspath(__file__)); out=os.path.join(here,'build');
 if len(sys.argv)!=2: raise SystemExit('usage: python build.py <original .kdhx>')
 if hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest()!=IN: raise SystemExit('this is not the original V0.23 file')
 shutil.copy(sys.argv[1],os.path.join(out,'orig.kdhx'))
+sys.path.insert(0,here); from kdhx import crypt
+open(os.path.join(out,'plain.bin'),'wb').write(crypt(open(sys.argv[1],'rb').read()))
 env=dict(os.environ,PYTHONPATH=here,PYTHONUTF8='1')
-for s in ('stage1_name_screen','stage2_receive','stage3_ui'):
+for s in ('stage1_name_screen','stage2_receive','stage3_ui','stage4_apps','stage5_installer'):
     r=subprocess.run([sys.executable,os.path.join(here,s+'.py')],cwd=out,env=env,capture_output=True,text=True)
     if r.returncode: raise SystemExit(s+' failed\n'+r.stdout[-2000:]+r.stderr[-2000:])
-d=open(os.path.join(out,'v8.kdhx'),'rb').read()
-print('built',os.path.join(out,'v8.kdhx'),len(d),'bytes, sha256',hashlib.sha256(d).hexdigest())
+for f,n in(('inst.kdhx','part 1, installer'),('fw.kdhx','part 2, firmware ')):
+    d=open(os.path.join(out,f),'rb').read(); print(n,os.path.join(out,f),len(d),'bytes, sha256',hashlib.sha256(d).hexdigest())

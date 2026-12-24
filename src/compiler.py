@@ -1,5 +1,5 @@
-
 # compiles ui.c and links every function into its own free hole in the firmware
+
 import subprocess,re,os
 T=os.environ.get('ARM_GCC','arm-none-eabi-')   # prefix, e.g. C:/gcc-arm/bin/arm-none-eabi-
 def run(*a):
@@ -7,7 +7,7 @@ def run(*a):
     if r.stderr.strip(): print(r.stderr[:3000])
     if r.returncode: raise SystemExit('failed '+a[0])
     return r.stdout
-FW=dict(fw_rd=0x0800f094,fw_wr=0x0800f550,fw_path=0x0800df0c,fw_mode=0x080122b0,fw_gpage=0x08004aa0,fw_prog=0x080120d8,fw_fill=0x08016068,fw_text=0x0800a724,fw_mono=0x0801619c,fw_sprintf=0x08013ce4,fw_get32=0x08001212,fw_put32=0x08001226,fw_flash=0x08011f5c,fw_bigfreq=0x08004548,fw_area=0x08003848,fw_lock=0x08005ee8,fw_gps=0x08005e74,fw_batt=0x08003f98,fw_radio=0x0800e958,fw_wake=0x0800e774,fw_light=0x0800a110,fw_entry0=0x080037d0,fw_vfo1=0x08002534,fw_vfo2=0x0801348c,fw_rssi=0x0800dea0,fw_band=0x08002fa4,fw_tune=0x0800ea80,fw_rxon=0x0800f14c,fw_pic=0x0801622a,fw_ms=0x08003de8,fw_us=0x08003e04,fw_spk=0x0800ace0,fw_led=0x08011ce4,fw_beep=0x080020f4,fw_bl=0x0800ab20,fw_gset=0x08008822,fw_gclr=0x0800881e,memcpy=0x08001188,__aeabi_uidiv=0x0800112c,__aeabi_uidivmod=0x0800112c)
+FW=dict(fw_rd=0x0800f094,fw_wr=0x0800f550,fw_path=0x0800df0c,fw_mode=0x080122b0,fw_gpage=0x08004aa0,fw_prog=0x080120d8,fw_fill=0x08016068,fw_text=0x0800a724,fw_mono=0x0801619c,fw_sprintf=0x08013ce4,fw_get32=0x08001212,fw_put32=0x08001226,fw_flash=0x08011f5c,fw_bigfreq=0x08004548,fw_menu=0x0800ab4c,fw_eb=0x08005124,fw_ef=0x080052c0,fw_foot=0x08005a4c,fw_area=0x08003848,fw_lock=0x08005ee8,fw_gps=0x08005e74,fw_batt=0x08003f98,fw_radio=0x0800e958,fw_wake=0x0800e774,fw_light=0x0800a110,fw_entry0=0x080037d0,fw_vfo1=0x08002534,fw_vfo2=0x0801348c,fw_rssi=0x0800dea0,fw_band=0x08002fa4,fw_tune=0x0800ea80,fw_rxon=0x0800f14c,fw_pic=0x0801622a,fw_ms=0x08003de8,fw_us=0x08003e04,fw_amp=0x08011ce4,fw_grn=0x0800ace0,fw_red=0x0800ad2c,fw_beep=0x080020f4,fw_bl=0x0800ab20,fw_gset=0x08008822,fw_gclr=0x0800881e,memcpy=0x08001188,__aeabi_uidiv=0x0800112c,__aeabi_uidivmod=0x0800112c)
 def compile():
     run(T+'gcc','-mcpu=cortex-m0','-mthumb','-Os','-ffreestanding','-fno-builtin','-fno-jump-tables','-ffunction-sections','-fdata-sections','-fno-tree-loop-distribute-patterns','-fmerge-constants','-fno-common','-w','-c','../ui.c','-o','ui.o')
     d={}
