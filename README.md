@@ -245,7 +245,7 @@ python tools/patch.py UV25Pro_NRF_401+_V0.23_250522.kdhx
 | Range scan runs and finds its channels | Partly | ✅ |
 | Main screen, settings menu design and app list | ✅ | ✅ |
 | 1.3: main menu, new look, saving to a channel, sun compass | ✅ First try | ✅ |
-| 1.3: colours page (fixed after that first try) | Not confirmed | ✅ |
+| 1.3: colours page | ✅ | ✅ |
 | Dark mode with sound (fixed after 1.0) | Not confirmed | ✅ |
 | Signal finder, full watch, Morse decoder, signal log | Not confirmed | ✅ |
 | Sideband | Not confirmed | Controls only |
