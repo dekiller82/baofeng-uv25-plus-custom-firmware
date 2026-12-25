@@ -423,6 +423,62 @@ strb r0, [r1]
 bad: movs r0, #0
 bl #0x080020f4
 pop {r3, r6, r7, pc}'''
+C['TA']='''push {r0, r1, r2, r3, lr}
+mov r1, sp
+movs r0, #18
+bl {ov}
+cmp r0, #0
+beq o
+add sp, #16
+pop {pc}
+o: ldr r0, [sp, #16]
+mov lr, r0
+pop {r0, r1, r2, r3}
+add sp, #4
+push {r0, r1}
+ldr r0, =0x0800a725
+str r0, [sp, #4]
+pop {r0, pc}'''
+C['TB']='''push {r0, r1, r2, r3, lr}
+mov r1, sp
+movs r0, #18
+bl {ov}
+cmp r0, #0
+beq o
+add sp, #16
+pop {pc}
+o: ldr r0, [sp, #16]
+mov lr, r0
+pop {r0, r1, r2, r3}
+add sp, #4
+push {r0, r1}
+ldr r0, =0x0800a5e5
+str r0, [sp, #4]
+pop {r0, pc}'''
+C['HF']='''push {r4, lr}
+bl #0x0800fcf2
+ldr r0, [sp, #0x20]
+bl {tc}
+str r0, [sp, #0x20]
+pop {r4, pc}'''
+C['HM']='''push {r4, lr}
+bl #0x0800fcf2
+ldr r0, [sp, #0x34]
+bl {tc}
+str r0, [sp, #0x34]
+ldr r0, [sp, #0x38]
+bl {tc}
+str r0, [sp, #0x38]
+pop {r4, pc}'''
+C['PX']='''push {r4, lr}
+bl {tc}
+bl #0x08012164
+pop {r4, pc}'''
+C['DT']='''mov r0, r4
+bl {gdate}
+movs r0, #0
+ldr r1, =0x0800d279
+bx r1'''
 # measure and place
 FIX={'G':None}
 def size(n,L,a=0x08010000):
@@ -435,22 +491,25 @@ def sub(n,L,a):
     for k,v in L.items(): s=s.replace('{%s}'%k,'#0x%x'%v)
     return A(s,a)
 CS=cbuild.compile()   # name -> (size, alignment)
-EXT=['tick','hold','key','scanpill']
+EXT=['tick','hold','key','scanpill','ov','tc','gdate']
 dummy={k:0x08010000 for k in list(C)+['G']+EXT}
 sz={n:len(sub(n,dummy,0x08010000)) for n in C}; asmn=list(sz)
 for n,(k,al) in CS.items(): sz[n]=k
 print('totaal',sum(sz.values()),'C',sum(k for k,_ in CS.values()),'vrij',sum(b-a for a,b in FREE))
-L={}; free=[[ (a+3)&~3,b] for a,b in FREE]; miss=[]
+L={}; free=[[a,b] for a,b in FREE]; miss=[]
+AL={n:(CS[n][1] if n in CS else 4) for n in sz}; up=lambda x,a:(x+a-1)&~(a-1)      # byte tables may sit at any address
 for n in sorted(sz,key=lambda n:-sz[n]):
-    c=[f for f in free if f[1]-f[0]>=sz[n]]
+    c=[f for f in free if f[1]-up(f[0],AL[n])>=sz[n]]
     if not c: miss.append((n,sz[n])); continue
-    f=min(c,key=lambda f:f[1]-f[0]); L[n]=f[0]; f[0]=(f[0]+sz[n]+3)&~3
+    f=min(c,key=lambda f:f[1]-f[0]); L[n]=up(f[0],AL[n])
+    if L[n]>f[0]: free.append([f[0],L[n]])
+    f[0]=L[n]+sz[n]
 print('over',sorted([f[1]-f[0] for f in free if f[1]>f[0]])[::-1])
 if miss: print('PAST NIET',miss,sum(k for _,k in miss)); print(sorted(CS.items(),key=lambda x:-x[1][0])); raise SystemExit(1)
-L['G']=L['GS']+4
+L['G']=L['GS']+4; import json; json.dump(FREE,open('free.json','w'))
 import zlib
 ABI=0x55560000|zlib.crc32(repr(sorted((k,L[k]) for k in CS)).encode())&0xffff|1; L['ABI']=ABI
-blob,sym=cbuild.link({n:L[n] for n in CS},{'ABI_':ABI-1,'as_bank':L['GS'],'as_RD':L['RD'],'as_CL':L['CL']})
+blob,sym=cbuild.link({n:L[n] for n in CS},{'ABI_':ABI-1,'as_bank':L['GS'],'as_RD':L['RD'],'as_CL':L['CL'],'fw_text':L['TA']})
 for n in CS: p[L[n]-B:L[n]-B+len(blob[n])]=blob[n]
 for k in sym: L[k]=sym[k]
 print({k:hex(v) for k,v in L.items()})
@@ -515,7 +574,10 @@ pop {pc}
 put(0x0800f24e,'ldr r1, [pc, #0x28]',2); put(0x0800f254,'ldr r1, [pc, #0x24]',2)
 put(0x0800f25c,'blo #0x0800f26e',2); put(0x0800f260,'bne #0x0800f272',2)
 # redirect every call to the old screen routines
-MAP={0x080040f0:None,0x0800438c:'panel',0x08004674:'scr',0x08005e08:'clear5e08',0x08005c58:'icons',0x0800608c:'icon1',0x08006118:'txbar',0x080059dc:'rxbar',0x08005f28:'status',0x08003f98:'batt',0x08005364:'boot',0x0800ab4c:'menu',0x08005124:'eb',0x08003848:'ar',0x080052c0:'ef',0x08005a4c:'foot',0x08004548:'txf',0x0800a4e0:None}
+MAP={0x080040f0:None,0x0800438c:'panel',0x08004674:'scr',0x08005e08:'clear5e08',0x08005c58:'icons',0x0800608c:'icon1',0x08006118:'txbar',0x080059dc:'rxbar',0x08005f28:'status',0x08003f98:'batt',0x08005364:'boot',0x0800ab4c:'menu',0x08005124:'eb',0x08003848:'ar',0x080052c0:'ef',0x08005a4c:'foot',0x08004548:'txf',0x0800a4e0:None,0x0800a724:'TA',0x0800a5e4:'TB'}
+put(0x08016084,J('HF'),4); put(0x080161ce,J('HM'),4)
+for a in(0x0800fbe6,0x0800fcda,0x08016276): put(a,J('PX'),4)
+put(0x0800d2f6,J('DT'),4)
 inC=lambda x: any(a<=x<b for a,b in FREE)
 cnt={}
 for a in range(0x080010c0,0x08016560,2):

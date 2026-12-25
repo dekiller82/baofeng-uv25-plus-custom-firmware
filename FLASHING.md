@@ -4,12 +4,12 @@ You need the radio with a **charged battery**, a programming cable, and a comput
 
 **Back up your channels first**, with CHIRP or the Baofeng software.
 
-1. Download [`UV-25-Plus-flasher.html`](https://github.com/dekiller82/baofeng-uv25-plus-custom-firmware/releases/latest/download/UV-25-Plus-flasher.html), open it in Chrome or Edge and choose **Version 1.2**. The firmware is inside the file.
+1. Download [`UV-25-Plus-flasher.html`](https://github.com/dekiller82/baofeng-uv25-plus-custom-firmware/releases/latest/download/UV-25-Plus-flasher.html), open it in Chrome or Edge and choose **Version 1.3**. The firmware is inside the file.
 2. Plug the **USB end** of the cable into the computer. Leave the radio end loose. Click **Choose cable** and pick it from the list.
 3. Put the radio in [flash mode](#flash-mode).
 4. Plug the cable into the radio. Push it in all the way.
 5. Click **Start flashing** and don't touch anything until it is done.
-6. Version 1.2 has [two parts](#two-parts). The page guides you through both.
+6. Version 1.3 has [two parts](#two-parts). The page guides you through both.
 7. **Unplug the cable from the radio**, then switch the radio off and on. With the cable in, the buttons and the speaker don't work.
 
 ![The flasher](docs/img/flasher.png)
@@ -30,14 +30,14 @@ If the radio starts normally, switch it off and try again.
 
 ## Two parts
 
-The radio has two memory chips, and the cable can only write to one of them. So 1.2 is installed in two steps:
+The radio has two memory chips, and the cable can only write to one of them. So 1.3 is installed in two steps:
 
 | Part | What it does |
 |---|---|
 | **1. Installer** | Temporary firmware. It copies the apps and screens to the second chip |
-| **2. Firmware** | The real 1.2 |
+| **2. Firmware** | The real 1.3 |
 
-After part 1 the radio restarts by itself. Wait until the screen says **DONE** with `0` to `9`, `A` and `B` in green. Unplug the cable, go back to flash mode and flash part 2.
+After part 1 the radio restarts by itself. Wait until the screen says **DONE** with `0` to `9` and `A` to `E` in green. Unplug the cable, go back to flash mode and flash part 2.
 
 ![Installer finished](docs/img/installer.png)
 
@@ -48,7 +48,7 @@ After part 1 the radio restarts by itself. Wait until the screen says **DONE** w
 | `IN USE, NOTHING WRITTEN` or `UNKNOWN CHIP` | Your radio is different from the one this was made for. Use version 1.0 and open an issue with a photo |
 | It stops at line 1 | This radio can't run the apps. Take the battery out and use version 1.0 |
 
-**Updating from 1.1** works the same way. Your signal log and priority channels stay.
+**Updating from 1.2** works the same way. You need both parts again. Your signal log and priority channels stay.
 
 ## The radio stays black or doesn't turn on
 

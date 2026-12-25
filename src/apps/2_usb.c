@@ -4,11 +4,11 @@ static u32 f; static u16 s3d,s73; static u8 st,nar; static const u16 ST[5]={1,5,
 SEC void set(void){
   char b[24]; rxset(f); if(nar) fw_wr(0x43,0x3658); fw_wr(0x3d,0); fw_wr(0x73,s73|0x10); fw_wr(0x48,0xb3aa); fw_wr(0x47,0x6540);
   fs(b,f); t24(64,8,b,WHT);
-  fw_sprintf(b,"STEP %d Hz   ",ST[st]*10); t24(120,8,b,YEL); t24(120,200,nar?"NARROW":"WIDE  ",ACC);
+  fw_sprintf(b,"Step %d Hz   ",ST[st]*10); t24(120,8,b,YEL); t24(120,200,nar?"Narrow":"Wide  ",ACC);
 }
-SEC void open(void){
+SEC void open(void){ title("Sideband (USB)");
   f=fw_get32(REC(ACT)); st=2; nar=1; s3d=fw_rd(0x3d); s73=fw_rd(0x73); set(); fw_amp(5);
-  t16(160,8,"UP/DOWN   TUNE",0,GREY); t16(178,8,"1-5       STEP 10 50 100 1000 5000 Hz",0,GREY); t16(196,8,"7         NARROW / WIDE",0,GREY); t16(214,8,"0         KEEP IN VFO",0,GREY);
+  hint(160,8,"up/dn","tune"); hint(178,8,"1-5","step 10, 50, 100, 1000, 5000 Hz"); hint(196,8,"7","narrow / wide"); hint(214,8,"0","keep in VFO");
 }
 SEC u32 key(u32*ev){
   u32 c=ev[1],d=ev[0]-'0';

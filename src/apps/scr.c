@@ -1,13 +1,6 @@
 #include "app.h"
 #include "ui2.h"
 /* main screen and menu, in RAM while no app is running */
-typedef u32 (*Ov)(u32,u32);
-static u16 cb;
-SEC u32 mod(u32 e,u32 y,u32 x,u32 w,const char*s,u32 f,u32 fg,u32 right){
-  Fld q; q.y=y;q.x=x;q.w=w;q.s=s;q.f=f;q.fg=fg;q.bg=cb;q.right=right; return ((Ov)(0x20002c00+17))(e,(u32)&q); }
-#define fld(y,x,w,s,f,fg,r) mod(13,y,x,w,s,f,fg,r)
-#define T(y,x,s,f,fg,lim) mod(14,y,x,lim,s,f,fg,0)
-SEC void round_(u32 y,u32 x,u32 w,u32 h,u32 c){ fw_fill(y+1,x,w,h-2,c); fw_fill(y,x+1,w-2,1,c); fw_fill(y+h-1,x+1,w-2,1,c); }
 /* line with channel number, properties and zone */
 static const char TG[]="AM\0CT\0DC\0T\0+\0-\0R\0H\0L\0M\0W\0N";
 static u16 tx_;
@@ -63,7 +56,6 @@ SEC void mtr(u32*v){
 /* menu list: title and five rows are ready at 0x20000828, 21 characters per row */
 #define TXT ((u8*)0x20000828)
 extern u32 fw_text(u32 y,u32 x,const char*s,u32 h,u32 bg,u32 fg,u32 sp);
-#define fl(y,x,w,s,f,fg,bg,r) (cb=bg,fld(y,x,w,s,f,fg,r))
 SEC void trim(char*d,const u8*p,u32 n){ u32 i,k=0; for(i=0;i<n&&p[i];i++) if(p[i]>=32&&p[i]<127&&(k||p[i]!=32)) d[k++]=p[i]; while(k&&d[k-1]==32)k--; d[k]=0; }
 SEC void row(u32 i){
   char b[24],n[4]; const u8*p=TXT+21*(i+1); u32 y=30+34*i,sel=B8(0x200008ba+20*i),bg=sel?SEL:0,x=20,k=0,c=sel?WHT:SIL;

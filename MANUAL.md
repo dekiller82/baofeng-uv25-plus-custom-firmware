@@ -1,14 +1,16 @@
 # Manual
 
-For firmware 1.2 on the Baofeng UV-25 Plus. Back to the [README](README.md).
+For firmware 1.3 on the Baofeng UV-25 Plus. Back to the [README](README.md).
 
 - [Flashing](#flashing)
 - [First check](#first-check)
-- [Key overview](#key-overview)
+- [The menu](#the-menu)
+- [Shortcuts](#shortcuts)
 - [Main screen](#main-screen)
 - [Scanning](#scanning)
 - [Spectrum scope](#spectrum-scope)
-- [Apps](#apps): [signal finder](#1-signal-finder), [sideband](#2-sideband-usb), [range scan](#3-range-scan), [full watch](#4-full-watch), [Morse decoder](#5-morse-decoder), [signal log](#6-signal-log), [nearby catcher](#7-nearby-catcher)
+- [Apps](#apps): [signal finder](#1-signal-finder), [sideband](#2-sideband-usb), [range scan](#3-range-scan), [full watch](#4-full-watch), [Morse decoder](#5-morse-decoder), [signal log](#6-signal-log), [nearby catcher](#7-nearby-catcher), [sun compass](#8-sun-compass), [colours](#9-colours)
+- [Save a signal to a channel](#save-a-signal-to-a-channel)
 - [Back to base](#back-to-base)
 - [SOS light](#sos-light)
 - [Dark mode](#dark-mode)
@@ -26,26 +28,52 @@ Check these before you rely on the radio:
 
 1. Sound and all buttons, with the programming cable **unplugged**.
 2. Talking both ways with a second radio, on channels you really use.
-3. The apps: hold the **red key**. You should see a list of seven. If nothing happens, flash both parts again.
+3. The menu: press **OK**. You should see six tiles. If you get the old settings menu instead, flash both parts again.
 4. Scanning: let the second radio transmit, first close by, then from far away.
 
-## Key overview
+## The menu
 
-**Hold** a number on the main screen:
+![Menu](docs/img/menu.png)
+
+Press **OK** on the main screen. Choose with the numbers, or with up / down and **OK**. **Red** goes back.
+
+![Scan and find](docs/img/menu_scan.png)
+
+The bottom of the screen explains the item you are on and shows its shortcut. Yellow text on the right is the current state.
+
+| Menu | Items |
+|---|---|
+| **1 Scan & find** | [Scan channels](#scanning), scan speed, undo skips, [range scan](#3-range-scan), [spectrum scope](#spectrum-scope), [nearby catcher](#7-nearby-catcher), [full watch](#4-full-watch), [signal log](#6-signal-log), frequency search |
+| **2 Radio** | VFO / channels, switch A / B, transmit power, reverse, monitor, FM radio, [sideband](#2-sideband-usb), [Morse](#5-morse-decoder), DTMF dial |
+| **3 Position** | [Back to base](#back-to-base), [sun compass](#8-sun-compass), my position, [signal finder](#1-signal-finder) |
+| **4 Emergency** | [SOS light](#sos-light), signal finder, back to base, alarm |
+| **5 Screen** | [Colours](#9-colours), [dark mode](#dark-mode), signal meter, lock keys |
+| **6 Settings** | The stock settings menu, including [zones](#zones-for-a-and-b) |
+
+- **Alarm** asks for a second **OK**, so you can't start it by accident. **Red** stops it. The menu shows whether it only makes sound or also transmits. You choose that in **Settings**.
+- **Monitor** stays on until you press a key.
+- **Lock keys:** hold **\*** to unlock.
+
+## Shortcuts
+
+You don't need these, everything is in the menu. **Hold** the key on the main screen:
 
 | Key | Function |
 |:---:|---|
-| **0** | Bring back skipped channels |
-| **1** | Live signal meter on/off |
+| **0** | Undo skips |
+| **1** | Signal meter on/off |
 | **2** | Spectrum scope |
 | **3** | Fast or normal scan |
-| **4** | [Signal log](#6-signal-log) |
+| **4** | Signal log |
 | **5** | SOS light |
-| **6** | [Nearby catcher](#7-nearby-catcher) |
+| **6** | Nearby catcher |
 | **7** | Back to base |
-| **8** | Transmit power (stock function) |
+| **8** | Transmit power |
 | **9** | Dark mode on/off |
-| **Red** | [Apps](#apps) |
+| **#** | Scan channels |
+| **\*** | Lock or unlock the keys |
+| **OK** | VFO or channels |
+| **Red** | [Apps](#apps) as tiles |
 
 Any key that has no function inside a tool closes that tool.
 
@@ -74,10 +102,10 @@ The number beside the bar is the signal strength in dBm: `-085` is stronger than
 
 ## Scanning
 
-Start a scan of your saved channels as usual.
+Press **OK**, then **1** and **1**, or hold **#**. **Red** stops the scan.
 
 - **It stops on noise:** press any number key. The scan moves on and ignores that channel until you turn the radio off. The channel itself isn't deleted.
-- **Undo skips:** hold **0** on the main screen.
+- **Undo skips:** in the menu under **Scan & find**, or hold **0** on the main screen.
 - **It misses weak signals:** hold **3** for normal scan. Hold **3** again for fast scan.
 - **Faster scanning:** put channels from the same band together in one zone. Changing band takes the radio much longer than changing channel.
 
@@ -100,7 +128,7 @@ Hold **2**. The top half shows the signals now, the bottom half shows the past. 
 
 ![Apps](docs/img/apps.png)
 
-Hold the **red key** on the main screen, then press the number of the app. **Red** closes it again. The radio doesn't scan or listen to your channels while an app is open, except in full watch.
+All apps are in the [menu](#the-menu). You can also hold the **red key** on the main screen and press a number. **Red** closes an app. The radio doesn't scan or listen to your channels while an app is open, except in full watch.
 
 Several apps can put a frequency in the VFO. That **overwrites the frequency you had there**.
 
@@ -153,6 +181,7 @@ While scanning:
 | Key | Function |
 |:---:|---|
 | **Up / down** | Leave this signal and go on |
+| **\*** | [Save it to a channel](#save-a-signal-to-a-channel) |
 | **9** | Ignore this signal until you close the app |
 | **5** | Next step size, from 5 to 25 kHz |
 | **0** | Put the frequency in the VFO and close |
@@ -194,6 +223,7 @@ Also opens with hold **4**. Keeps the last 1000 or so signals from normal listen
 |:---:|---|
 | **Up / down** | Page |
 | **1** – **7** | Put that frequency in the VFO and close |
+| **\***, then **1** – **7** | [Save it to a channel](#save-a-signal-to-a-channel) |
 | **0** twice | Clear the whole log |
 
 The time comes from GPS. Without GPS you see `+12m`: 12 minutes after the radio was switched on. A grey `-1` means one power-on ago.
@@ -202,11 +232,52 @@ The time comes from GPS. Without GPS you see `+12m`: 12 minutes after the radio 
 
 ![Nearby catcher](docs/img/catcher.png)
 
-Also opens with hold **6**. Hold the radio close to one that is transmitting. It switches between VHF and UHF by itself. When it finds the frequency, it beeps, goes to VFO and tunes to it.
+Also opens with hold **6**. Hold the radio close to one that is transmitting. It switches between VHF and UHF by itself. When it finds the frequency, it beeps and shows it.
+
+| Key | Function |
+|:---:|---|
+| **0** | Put the frequency in the VFO and close |
+| **\*** | [Save it to a channel](#save-a-signal-to-a-channel) |
+| **5** | Search again |
 
 - It works from about 50 to 300 MHz and from 300 to 660 MHz, on strong signals close by.
-- It **overwrites the frequency you had in VFO**.
-- It doesn't find the CTCSS or DCS tone. The stock frequency search does, and is still there: hold the top side key (or the other one, this isn't checked on a real radio).
+- It doesn't find the CTCSS or DCS tone. The stock search does, and is in the menu under **Scan & find** as **Frequency search**.
+
+### 8. Sun compass
+
+![Sun compass](docs/img/sun.png)
+
+The radio has no compass, but it can calculate where the sun is. GPS must be on and have a fix.
+
+1. Save your base first, see [Back to base](#back-to-base).
+2. Open the sun compass and **point the top of the radio at the sun**. Don't look into the sun.
+3. The green line shows the way to your base, for example `Turn 16 right`.
+
+Without a saved base, the line points north. If the GPS gives no date, the radio asks for it once: type day and month, for example `0906` for 9 June. It doesn't work when the sun is down.
+
+### 9. Colours
+
+| Night | Daylight |
+|:---:|:---:|
+| ![Night colours](docs/img/main_night.png) | ![Daylight colours](docs/img/main_day.png) |
+
+**1** is normal, **2** is red on black for the dark, **3** is dark on white for bright sun. The radio remembers your choice.
+
+## Save a signal to a channel
+
+Press **\*** in range scan, the signal log or the nearby catcher.
+
+| | |
+|:---:|:---:|
+| ![Choose a bank](docs/img/save_bank.png)<br>**1. Choose a bank** | ![Choose a spot](docs/img/save_spot.png)<br>**2. Choose a spot** |
+| ![Type a name](docs/img/save_name.png)<br>**3. Type a name** | ![Check and save](docs/img/save_check.png)<br>**4. Check and save** |
+
+1. **Bank:** you see how many spots are free. A full bank can't be chosen.
+2. **Spot:** the first empty one is filled in. Use up / down for the next empty one, or type three digits. **A spot that is in use can't be chosen, so you never overwrite a channel.**
+3. **Name:** up to 12 characters, typed like on an old phone. **\*** switches between capitals and small letters, **#** deletes. Leave it empty to use the frequency as the name.
+4. **Check:** **1** allows transmitting on this channel, **2** switches between wide and narrow. **OK** saves.
+
+Transmit is off unless you turn it on, and can't be turned on for frequencies where it is [blocked](README.md#limits). A CTCSS or DCS tone isn't saved, so set that yourself if the channel needs one.
 
 ## Back to base
 
@@ -214,30 +285,32 @@ Also opens with hold **6**. Hold the radio close to one that is transmitting. It
 
 Shows the distance and direction to a saved spot. GPS must be on and have a fix.
 
-1. At your base, hold **7** and press **0**. A beep means the spot is saved.
-2. Later, hold **7** again. The bottom left shows the distance, the bottom right the bearing in degrees.
+In the menu under **Position**, or hold **7**.
 
-- **North is always up.** The radio has no idea which way you are facing, so use a compass, the sun, or walk a bit and see if the distance drops.
+1. At your base, open it and press **0**. A beep means the spot is saved.
+2. Later, open it again. The bottom left shows the distance, the bottom right the bearing in degrees.
+
+- **North is always up.** The radio has no idea which way you are facing, so use the [sun compass](#8-sun-compass), or walk a bit and see if the distance drops.
 - The spot stays saved when the radio is off. Programming the radio with CHIRP or the Baofeng software may erase it.
 - Saving again replaces the old spot. After about 200 saves the storage is full.
 
 | Message | What to do |
 |---|---|
-| `GPS IS OFF` | Turn GPS on in the menu |
+| `GPS IS OFF` | Turn GPS on in the menu under **Settings** |
 | `NO GPS FIX` | Go outside and wait |
 | `NO BASE YET` | Press **0** to save this spot |
 
 ## SOS light
 
-Hold **5**. The screen turns white, and the backlight and LED flash SOS in Morse. This is light only: **nothing is transmitted**. Any key stops it.
+In the menu under **Emergency**, or hold **5**. The screen turns white, and the backlight and LED flash SOS in Morse. This is light only: **nothing is transmitted**. Any key stops it.
 
 ## Dark mode
 
-Hold **9**. The screen and LED go dark, but the radio keeps working and you still hear it. Hold **9** again to go back.
+In the menu under **Screen**, or hold **9**. The screen and LED go dark, but the radio keeps working and you still hear it. Hold **9** again to go back.
 
 ## Zones for A and B
 
-A and B can each use their own zone. Make B active, choose its zone, and A keeps its own.
+A and B can each use their own zone. Make B active, choose its zone in the menu under **Settings**, **BANK**, and A keeps its own.
 
 ## Airband and AM
 
@@ -262,5 +335,6 @@ On strong AM signals the radio turns its gain down, so the sound shouldn't disto
 | Screen is black but the radio works | Hold **9**: dark mode is on |
 | A channel is never scanned | Hold **0**, and check that scanning is on for that channel |
 | Patcher says the file is wrong | Use the original V0.23 file, not an older or already patched one |
-| Hold red does nothing, or the screen looks like version 1.0 | The apps and screens aren't installed. Flash part 1 and part 2 again |
+| The keys do nothing | Hold **\*** to unlock them, and unplug the programming cable |
+| OK opens the old settings menu, or the screen looks like version 1.0 | The apps and screens aren't installed. Flash part 1 and part 2 again |
 | Radio stays black after flashing | [Take the battery out and flash again](FLASHING.md#the-radio-stays-black-or-doesnt-turn-on) |

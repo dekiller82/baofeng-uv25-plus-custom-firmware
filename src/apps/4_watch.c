@@ -6,14 +6,14 @@ static const char T[4][3]={"A","B","P1","P2"};
 SEC void row(u32 i){
   char b[16]; u32 y=60+38*i,c=live&&on==i?GRN:GREY;
   t24(y,8,T[i],c); fw_fill(y,40,280,25,0);
-  if(f[i]){ t24(y,44,nm[i],live&&on==i?GRN:WHT); fs(b,f[i]); t16(y+5,220,b,0,c); } else t24(y,44,"NOT SET",GREY);
+  if(f[i]){ t24(y,44,nm[i],live&&on==i?GRN:WHT); fs(b,f[i]); t16(y+5,220,b,0,c); } else t24(y,44,"Not set",GREY);
 }
-SEC void open(void){
+SEC void open(void){ title("Full watch");
   u32 i,s; Cf c;
   for(s=0;s<2;s++){ f[s]=fw_get32(REC(s)); if(S->vfo[s]) memcpy(nm[s],"VFO",4); else clean(nm[s],REC(s)+14,12); }
   for(i=0;i<256;i++){ fw_flash(CFGF+16*i,&c,16); if(c.m!=0xa5) break; s=2+(c.k&1); f[s]=c.f; clean(nm[s],(u8*)c.n,10); }
   live=at=0; for(i=0;i<4;i++) row(i);
-  t16(216,4,"1/2 = SAVE A AS P1/P2   0 = KEEP IN VFO",0,GREY);
+  t16(216,4,"1/2 = save A as P1/P2     0 = keep in VFO",0,GREY);
 }
 SEC void put(u32 k){
   Cf c[2]; u32 i,j,n=0;

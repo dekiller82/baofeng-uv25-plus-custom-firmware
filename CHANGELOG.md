@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.3
+
+**One menu for everything**
+- **OK** now opens a menu with every function, including those that used to need a held key. Each item shows an explanation, its current state and its shortcut.
+- The stock settings menu is under **6 Settings**. Before, OK opened it directly.
+- All old shortcuts still work.
+
+**New**
+- Save a signal to a channel with `*`, from range scan, the signal log or the nearby catcher. You choose the bank, a free spot and a name. Spots in use can't be chosen.
+- Sun compass: point the radio at the sun and it shows the way to your base.
+- Night colours (red on black) and daylight colours (dark on white).
+
+**Better**
+- Smooth fonts on nearly all screens.
+- **Red** stops a scan. Before, only `#` did.
+- The nearby catcher shows what it found and lets you choose, instead of overwriting your VFO right away.
+- The alarm asks for a second OK when you start it from the menu.
+
+**Source**
+- The font file was missing, so 1.2 could not be built from this repo. It is included now.
+
 ## 1.2
 
 **New look**

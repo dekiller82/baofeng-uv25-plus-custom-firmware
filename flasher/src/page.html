@@ -147,14 +147,14 @@ const bytes = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
 const hash = async d => [...new Uint8Array(await crypto.subtle.digest('SHA-256', d))].map(x => x.toString(16).padStart(2, '0')).join('');
 const KNOWN = {
   'ff199d6b56ac4833d01925de20f897fa5f58f558c510088adf5f1e293f0e95a5': ['Original Baofeng V0.23'],
-  [FW.v10.sha]: ['Custom firmware 1.0'], [FW.v11a.sha]: ['App installer for 1.2'], [FW.v11b.sha]: ['Custom firmware 1.2'],
+  [FW.v10.sha]: ['Custom firmware 1.0'], [FW.v11a.sha]: ['App installer for 1.2'], [FW.v11b.sha]: ['Custom firmware 1.2'], [FW.v13a.sha]: ['App installer for 1.3'], [FW.v13b.sha]: ['Custom firmware 1.3'],
   __BROKEN__
 };
 const CABLES = [[0x067b, 'Prolific cable'], [0x1a86, 'CH340 cable'], [0x0403, 'FTDI cable'], [0x10c4, 'CP210x cable']];
 const part = (k, name) => ({ data: bytes(FW[k].b64), sha: FW[k].sha, name });
-let choice = 'v11', file = null, fileMsg = '', port = null, parts = [], cur = 0, busy = false, halt = false, demo = false, lock = null, lines = [];
+let choice = 'v13', file = null, fileMsg = '', port = null, parts = [], cur = 0, busy = false, halt = false, demo = false, lock = null, lines = [];
 const log = s => { lines.push(new Date().toTimeString().slice(0, 8) + '  ' + s); $('#log').textContent = lines.slice(-300).join('\n'); };
-const plan = () => choice === 'v11' ? [part('v11a', 'the app installer'), part('v11b', 'firmware 1.2')] : choice === 'v10' ? [part('v10', 'firmware 1.0')] : file ? [file] : [];
+const plan = () => choice === 'v13' ? [part('v13a', 'the app installer'), part('v13b', 'firmware 1.3')] : choice === 'v11' ? [part('v11a', 'the app installer'), part('v11b', 'firmware 1.2')] : choice === 'v10' ? [part('v10', 'firmware 1.0')] : file ? [file] : [];
 
 /* one screen at a time */
 function screen(step, picture, html, s1 = '', s2 = '') {
@@ -172,8 +172,9 @@ const open = id => { const d = $('#' + id); d.open = true; d.scrollIntoView({ bl
 function stepFirmware() {
   screen(0, 'on', `<h1>Which firmware do you want?</h1><p class="lead">Back up your channels first and charge the battery.</p>
   <fieldset id="drop"><legend hidden>Firmware</legend>
+  <label class="opt"><input type="radio" name="fw" value="v13"><b>Version 1.3</b><span>One menu with every function, saving found signals to a channel, a sun compass, night and daylight colours, and the new look on more screens. Flashes in two parts, also when you already have 1.2.</span></label>
   <label class="opt"><input type="radio" name="fw" value="v11"><b>Version 1.2</b><span>1.0 plus a new look for the main screen and menu, and apps: signal finder, sideband, range scan, full watch, Morse and a signal log. Flashes in two parts.</span></label>
-  <label class="opt"><input type="radio" name="fw" value="v10"><b>Version 1.0</b><span>The previous version, without the apps. Flashes in one go. Known problem: no sound in dark mode.</span></label>
+  <label class="opt"><input type="radio" name="fw" value="v10"><b>Version 1.0</b><span>The first release, without the apps. Flashes in one go. Known problem: no sound in dark mode.</span></label>
   <label class="opt"><input type="radio" name="fw" value="file"><b>Another file</b><span id="fname">A .kdhx file for the UV-25 Plus, such as the original firmware. You can also drop it here.</span></label>
   </fieldset><input type="file" id="file" accept=".kdhx" hidden><div id="fmsg"></div>
   <div class="row"><button class="btn" id="next">Continue</button></div>`, 'UV-25 PLUS', '446.00625');
@@ -200,6 +201,7 @@ async function load(f) {
   if (fileMsg = inspect(data)) return;
   file = { data, sha, name: k ? k[0] : 'your file', fname: f.name };
   fileMsg = k ? '' : 'This file is for the UV-25 Plus, but this tool doesn\'t know this version. Only continue if you trust where it came from.';
+  if (sha === FW.v13b.sha) fileMsg = 'The apps and new screens in 1.3 only work after the app installer. Choose Version 1.3 above to do both.';
   if (sha === FW.v11b.sha) fileMsg = 'The apps and new screens in 1.2 only work after the app installer. Choose Version 1.2 above to do both.';
 }
 
@@ -298,7 +300,7 @@ function stepDone() {
 }
 
 $('#keys').innerHTML = [0, 1, 2, 3].map(r => [0, 1, 2, 3].map(c => `<rect x="${154 + c * 37}" y="${441 + r * 33}" width="33" height="27" rx="5" fill="#3a4c55"/><text x="${170.5 + c * 37}" y="${460 + r * 33}" text-anchor="middle" font-size="${r ? 15 : 13}" font-weight="700" fill="${r || c % 3 ? '#e9f8fd' : c ? '#ff6b6b' : '#4dd88a'}">${['⌂▲▼↩', '123✱', '4560', '789#'][r][c]}</text>`).join('')).join('');
-$('#practice').onclick = () => { demo = true; port = null; choice === 'file' && !file && (choice = 'v11'); parts = plan(); cur = 0; stepCable(); };
+$('#practice').onclick = () => { demo = true; port = null; choice === 'file' && !file && (choice = 'v13'); parts = plan(); cur = 0; stepCable(); };
 $('#copy').onclick = async () => { try { await navigator.clipboard.writeText(navigator.userAgent + '\n' + lines.join('\n')); $('#copy').textContent = 'Copied'; } catch { getSelection().selectAllChildren($('#log')); $('#copy').textContent = 'Selected, press Ctrl+C'; } };
 addEventListener('beforeunload', e => { if (busy && !demo) e.preventDefault(); });
 stepFirmware();

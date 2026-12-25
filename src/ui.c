@@ -37,7 +37,7 @@ typedef struct{u8 app,was,cnt,last,vfo[2],step,row,x,pk,pkx,bit,live,p1,p2,p3;u3
 const u16 coltab[8]={0x0010,0x033f,0x07f0,0x07e0,0xffe0,0xfd20,0xf980,0xf800}; const u8 steps[6]={2,5,10,20,40,80};
 const char T_mode[]="H\0L\0M\0W\0N\0+\0-\0R\0AM\0CT\0DC\0T";
 
-const char K1[]="A VFO",K2[]="A %03d",K3[]="ZONE %d",K4[]="LAST HEARD",K5[]="%d.%05d -%03ddBm",K6[]="CH-%03d",KF[]="%d.%05d",KV[]="VFO",KM[]="%dm";
+const char K1[]="A VFO",K2[]="A %03d",K3[]="ZONE %d",K5[]="%d.%05d -%03ddBm",K6[]="CH-%03d",KF[]="%d.%05d",KV[]="VFO";
 SEC u32 t16(u32 y,u32 x,const char*s,u32 bg,u32 fg){return x+fw_text(y,x,s,16,bg,fg,0);}
 SEC u32 t24(u32 y,u32 x,const char*s,u32 fg){return x+fw_text(y,x,s,25,0,fg,0);}
 SEC u32 pill(u32 y,u32 x,const char*s,u32 bg){
@@ -134,14 +134,6 @@ SEC void note(void){
   ov(3,0);
 }
 SEC void title(const char*s){ fw_area(2); fw_fill(30,0,320,20,0x0a2c); t16(32,8,s,0x0a2c,ACC); }
-SEC void showlog(void){
-  char b[16]; u32 i,y,d; Log*g=S->g;
-  title(K4);
-  for(i=0,y=56;i<7;i++,g++,y+=26) if(g->f){
-    clean(b,(u8*)g->n,12); t24(y,8,b[0]?b:KV,i?0xffff:ACC);
-    fw_sprintf(b,KF,g->f/100000,g->f%100000); t16(y+4,176,b,0,GREY);
-    d=(S->t-g->t)/6000; if(d>999)d=999; fw_sprintf(b,KM,d); t16(y+4,272,b,0,0xffe0); }
-}
 /* gain on strong AM: steps of about 5 dB, chip AGC is fixed meanwhile */
 const u16 GT[10]={0x3be,0x37e,0x35e,0x33e,0x31e,0x27e,0x25e,0x23e,0x21e,0x20e};
 SEC void agc(void){
@@ -172,7 +164,7 @@ SEC void scope(void){
   }
   S->x=x;
 }
-SEC void restart(void){ S->x=S->row=S->pk=0; title("SCOPE"); label(); }
+SEC void restart(void){ S->x=S->row=S->pk=0; title("Scope"); label(); }
 u32 image(u32 a,u32 d,u32 max){
   u32*h=(u32*)d,c=~0,i,n; u8*p;
   fw_flash(a,h,max); n=h[2]&0xffff;
@@ -198,14 +190,14 @@ SEC void base(u32 save){
 const char NB[]="N\0 NE\0E\0 SE\0S\0 SW\0W\0 NW\0N\0";
 SEC void showbase(void){
   char b[16]; const char*m=0; u32 v,c;
-  if(!B8(0x20000778)) m="GPS IS OFF "; else if(!POS[0]) m="NO GPS FIX "; else if(!S->bok) m="NO BASE YET";
+  if(!B8(0x20000778)) m="GPS is off "; else if(!POS[0]) m="No GPS fix "; else if(!S->bok) m="No base yet";
   c=m?m[3]:1; if(S->row!=c){ S->row=c; fw_fill(0,0,320,240,0); }
   if(m) t24(100,110,m,0xffe0);
   else {
     memcpy(GR+8,S->b+1,14); GR[7]=1; fw_gpage(1); v=450-S->brg; if(v>=360) v-=360;
     fw_fill(214,232,88,25,0); fw_sprintf(b,"%d",v); t24(214,232,b,ACC); t24(214,276,NB+(v+22)/45*3,ACC);
   }
-  fw_fill(8,0,160,28,0); t24(8,8,"BACK TO BASE",ACC); t16(12,200,"0=SAVE HERE",0,GREY);
+  fw_fill(8,0,160,28,0); t24(8,8,"Back to base",ACC); t16(12,200,"0 = save here",0,GREY);
 }
 SEC void morse(void){
   if(++S->cnt<15) return;
@@ -243,36 +235,46 @@ void scanpill(u32 ch,u8*n){
 void hold(u32 d);
 /* returns 1 when the key was handled */
 u32 key(u32*ev){
-  u32 a=S->app,c=ev[1],d=ev[0]-'0',f;
-  if(!a){ if(c==0x0c&&!F1){ hold(0); return 1; } return c==0x2b&&!F1?ov(0,0):0; }
+  u32 a=S->app,c=ev[1],d=c==0x10?ev[0]-'0':99,f;
+  if(!a){
+    if(F1){ if(c==0x12&&F1==3) ev[1]=0x18; if(F1==5&&c-0x10<9) ev[1]=6; return 0; }      /* monitor started from the menu: any key stops it (6 = side key released); red stops a scan */
+    if(c==0x0c){ hold(0); return 1; }
+    S->f=c; return c==0x2b||c==0x11?ov(0,13):0; }
   if(a==4&&ov(2,(u32)ev)) return 1;
   if(a==1){
     f=steps[S->step]*5000;
     if(c-0x13<4){S->mid+=c<0x15?f:-f; restart(); return 1;}
-    if(c==0x10&&d-1<6){S->step=d-1; restart(); return 1;}
-    if(c==0x10&&d==0&&!B8(0x2000067d)){ f=binf(S->pkx); if(fw_band(f)){fw_put32(f,(void*)0x2000060d); fw_vfo1(); fw_vfo2();} }
+    if(d-1<6){S->step=d-1; restart(); return 1;}
+    if(!d&&!B8(0x2000067d)){ f=binf(S->pkx); if(fw_band(f)){fw_put32(f,(void*)0x2000060d); fw_vfo1(); fw_vfo2();} }
   }
-  if(a==5&&c==0x10&&d==0){
+  if(a==5&&!d){
     if(POS[0]&&B8(0x20000778)){ S->b[0]=0xb5; memcpy(S->b+1,POS+3,14); S->b[15]=0; S->bok=1; base(1); fw_beep(4); showbase(); } else fw_beep(0);
     return 1; }
-  quit(); return 1;
+  quit(); hold(ev[0]-256); return 1;      /* 256+digit = chosen in the menu, anything else does nothing */
 }
 /* digit held on the main screen */
 void hold(u32 d){
   u8*z=(u8*)0x20002a00; u32 v;
-  if(F1||d==8||d>9) return;
+  if(F1||S->app||d==8||d>9) return;
   fw_entry0();
-  if(d==6){ if(!ov(0,7)) fw_beep(0); return; }
-  if(d==4&&ov(0,6)) return;
+  if(d==6||d==4){ if(!ov(0,d/2+5)) fw_beep(0); return; }
   if(d==0) as_CL();
   else if(d==1) S->live^=1;
   else if(d==3||d==9){ z+=d==3?3:4; v=*z^=1; fw_red(0); fw_grn(0); fw_bl(1); as_RD(); fw_beep(v?0:4); return; }
-  else { S->app=d==2?1:d==5?2:d==7?5:3; S->cnt=S->bit=S->row=0;
+  else { S->app=d==2?1:d==5?2:5; S->cnt=S->bit=S->row=0;
     if(d==2){ fw_wake(); fw_grn(0); RXS=0; fw_amp(6); S->mid=fw_get32(REC(ACT)); if(!S->step)S->step=2; restart(); return; }
     if(d==5){ fw_fill(0,0,320,240,0xffff); fw_text(108,140,"SOS",25,0xffff,0xf800,0); return; }
-    if(d==7){ if(!S->bok) base(0); showbase(); }
-    else showlog(); }
+    if(!S->bok) base(0); showbase(); }
   fw_beep(4);
 }
 /* startup without a logo: clear the screen, load the module */
-void boot(void){ fw_fill(0,0,320,240,0); image(0x171000,BG,2048); fw_bl(1); }
+void boot(void){ image(0x171000,BG,2048); ov(20,0); fw_fill(0,0,320,240,0); fw_bl(1); }
+/* color theme: 0 = normal; the SOS light always stays white */
+u32 tc(u32 c){ return B8(0x20002a08)&&S->app!=2?ov(19,c):c; }
+/* date from RMC sentences, which the stock firmware skips */
+void gdate(const u8*p){
+  u32 i,k=0; if(p[4]!='M') return;      /* only RMC has an M there */
+  for(i=0;k<9;i++){ if(i>75) return; if(p[i]==',') k++; }
+  p+=i; for(k=0;k<4;k++) if(p[k]-'0'>9u) return;
+  B8(0x20002a0a)=p[0]*10+p[1]-528; B8(0x20002a0b)=p[2]*10+p[3]-528;
+}

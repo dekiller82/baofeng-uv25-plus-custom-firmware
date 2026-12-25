@@ -5,9 +5,9 @@ SEC void start(u32 nf){
   char b[16]; f=nf; rxset(f); fw_wr(0x7e,(s7e&0xfff)|0xb000); fw_wr(0x13,GT[gi=0]);
   fs(b,f); t24(58,8,b,WHT); L=pk=0; x=0; wait=3; due=0; fw_fill(150,0,320,66,0);
 }
-SEC void open(void){
+SEC void open(void){ title("Signal finder");
   snd=1; s7e=fw_rd(0x7e); start(fw_get32(REC(ACT)));
-  t16(222,4,"0=RESET 1=121.5 2=406.03 3=OWN 5=SOUND",0,GREY);
+  t16(222,4,"0 reset  1 121.5  2 406.03  3 own  5 sound",0,GREY);
 }
 SEC void beep(u32 n){ fw_tone(n); fw_tonon(0); fw_amp(1); fw_ms(35); fw_tonoff(); fw_amp(2); wait=2; }
 SEC void tick(void){
@@ -21,7 +21,7 @@ SEC void tick(void){
   if(L>pk) pk=L;
   d=pk-L;
   if(++cnt>=12){
-    cnt=0; bar(92,L); db(b,L); t24(118,8,b,d<6?GRN:WHT); t24(118,80,"PEAK",GREY); db(b,pk); t24(118,140,b,YEL);
+    cnt=0; bar(92,L); db(b,L); t24(118,8,b,d<6?GRN:WHT); t24(118,80,"Peak",GREY); db(b,pk); t24(118,140,b,YEL);
     fw_sprintf(b,"ATT %d ",gi); t16(122,220,b,0,GREY);
     h=L<40?1:(L-40)/4+1; if(h>66)h=66;
     fw_fill(150,2*x,2,66-h,0); fw_fill(216-h,2*x,2,h,d<6?GRN:d<30?YEL:RED); x=x>=159?0:x+1; fw_fill(150,2*x,2,66,0x2945);
