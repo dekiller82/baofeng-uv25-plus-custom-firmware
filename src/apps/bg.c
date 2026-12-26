@@ -10,7 +10,7 @@ SEC u32 run(u32 e,u32 a){
   u32 r; if(in!=id) return e!=2;
   busy++; r=((Ov)(APP+17))(e,a); busy--;
   if(pend&&!busy){ pend=0; S->z2=3; as_RD(); }
-  if(r>1&&!busy){ ((Ov)(APP+17))(4,0); if(!openapp(r)){ fw_beep(0); openapp(13); } }   /* an app or the menu asks for another module */
+  if(r>1&&!busy){ ((Ov)(APP+17))(4,0); if(!openapp(r)){ fw_beep(7); openapp(13); } }   /* an app or the menu asks for another module */
   return r;
 }
 ENTRY u32 entry(u32 e,u32 a){
@@ -20,9 +20,9 @@ ENTRY u32 entry(u32 e,u32 a){
   if(e>4) return ui(e,a);
   return run(e,a);
 }
-/* a = block in the external flash: 2..8 apps, 13 menu, 14 save channel, 15 sun compass */
+/* a = block in the external flash: 2..8 apps, 13 menu, 14 save channel, 15 sun compass; +16 = second part in that block; the log (7) is in block 2, block 7 is P2000 (23) */
 SEC u32 openapp(u32 a){
-  in=0; if(!image(0x170000+a*0x1000,APP,4096)) return 0; in=a;
+  in=0; if(!image(0x170000+(a==7?2:a&15)*0x1000,APP,4096)) return 0; in=a;
   fw_wake(); fw_grn(0); RXS=0; fw_amp(6);
   if(S->gon){ S->gon=S->gh=S->gi=0; fw_wr(0x7e,S->gsave); fw_wr(0x13,GT[0]); }
   S->app=4; S->cnt=S->bit=S->row=0; id=a; run(0,a); return 1;
@@ -92,8 +92,7 @@ SEC u32 old(u32*v){
 }
 SEC u32 ui(u32 e,u32 a){
   if(e==19) return th(a);
-  if(!fok){ u32 m; fw_flash(FNT,&m,4); if(m!=*(u32*)0x20002c00) return 0; fok=1;
-    for(m=0;m<256;m++){ u8 b; fw_flash(THF+m,&b,1); if((b&0xfc)!=0xa0) break; B8(THM)=b&3; } }
+  if(!fok){ u32 m; fw_flash(FNT,&m,4); if(m!=*(u32*)0x20002c00) return 0; fok=1; }
   if(e==20) return 1;
   if(e==18) return old((u32*)a);
   if(e==13||e==14){ Fld*q=(Fld*)a; cb=q->bg; if(e==14) return T(q->y,q->x,q->s,q->f,q->fg,q->w); fld(q->y,q->x,q->w,q->s,q->f,q->fg,q->right); return 1; }

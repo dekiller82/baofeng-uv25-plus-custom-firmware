@@ -24,7 +24,11 @@ SEC u32 key(u32*ev){
   if(d==5) start(); else if(!d) return go(got);
   return 1;
 }
+static u8 v_;      /* 1 = noodbaken */
+#include "x_beacon.h"
 ENTRY u32 entry(u32 e,u32 a){
+  if(!e) v_=a==24;
+  if(v_){ if(!e) bopen(); else if(e==1) btick(); else if(e==2) return bkey((u32*)a); else bclose(); return 1; }
   if(!e) start(); else if(e==1) tick(); else if(e==2) return key((u32*)a); else fw_wr(0x32,0x0244);
   return 1;
 }

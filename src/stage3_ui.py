@@ -317,31 +317,33 @@ mov r4, r0
 ldr r6, =0x2000067c
 ldrb r5, [r6, #0x1e]
 bl #0x08002fa4
-ldrb r1, [r6, #0x1e]
-cmp r1, r5
-bne y
 movs r0, #0
 bl #0x0800f14c
+ldr r0, =0x200004fc
+str r4, [r0]
 mov r0, r4
 bl #0x0800ea80
+bl #0x0800f1c0
+ldrb r0, [r6, #0x1e]
+movs r1, #1
+eors r5, r0
+lsls r5, r5, #31
+bl #0x0800df0c
 movs r0, #1
 bl #0x0800f14c
 movs r0, #125
 lsls r0, r0, #4
+lsrs r5, r5, #19
+adds r0, r0, r5
 bl #0x08003e04
 movs r0, #0x78
 bl #0x0800f094
 lsrs r5, r0, #8
-subs r5, #8
-movs r0, #0x67
-bl #0x0800f094
-lsls r0, r0, #23
-lsrs r0, r0, #23
+bl #0x0800dea0
+adds r0, #8
 cmp r0, r5
-bge y
-movs r0, #0
-pop {r4, r5, r6, pc}
-y: movs r0, #1
+sbcs r0, r0
+adds r0, #1
 pop {r4, r5, r6, pc}'''
 C['BCD']='''push {r4, r5, lr}
 movs r0, #0
@@ -479,6 +481,20 @@ bl {gdate}
 movs r0, #0
 ldr r1, =0x0800d279
 bx r1'''
+# VFO input 87.5-108 MHz is broadcast, so use the separate FM radio on that station. Doesn't return to 134d4 (same stack)
+C['FR']='''ldr r1, =8750000
+subs r1, r0, r1
+ldr r2, =2050000
+cmp r1, r2
+bhs n
+ldr r1, =10000
+bl #0x0800112c
+ldr r1, =0x200001c0
+strh r0, [r1, #2]
+bl #0x08006d30
+pop {r3, r4, r5, r6, r7, pc}
+n: ldr r1, =0x08002fa5
+bx r1'''
 # measure and place
 FIX={'G':None}
 def size(n,L,a=0x08010000):
@@ -491,7 +507,7 @@ def sub(n,L,a):
     for k,v in L.items(): s=s.replace('{%s}'%k,'#0x%x'%v)
     return A(s,a)
 CS=cbuild.compile()   # name -> (size, alignment)
-EXT=['tick','hold','key','scanpill','ov','tc','gdate']
+EXT=['lkd','nosc','nogp','nofm','nosh','noch','nofr','notx','cfg','go','tick','hold','key','scanpill','ov','tc','gdate']
 dummy={k:0x08010000 for k in list(C)+['G']+EXT}
 sz={n:len(sub(n,dummy,0x08010000)) for n in C}; asmn=list(sz)
 for n,(k,al) in CS.items(): sz[n]=k
@@ -505,7 +521,7 @@ for n in sorted(sz,key=lambda n:-sz[n]):
     if L[n]>f[0]: free.append([f[0],L[n]])
     f[0]=L[n]+sz[n]
 print('over',sorted([f[1]-f[0] for f in free if f[1]>f[0]])[::-1])
-if miss: print('PAST NIET',miss,sum(k for _,k in miss)); print(sorted(CS.items(),key=lambda x:-x[1][0])); raise SystemExit(1)
+if miss: print('DOES NOT FIT',miss,sum(k for _,k in miss)); print(sorted(CS.items(),key=lambda x:-x[1][0])); raise SystemExit(1)
 L['G']=L['GS']+4; import json; json.dump(FREE,open('free.json','w'))
 import zlib
 ABI=0x55560000|zlib.crc32(repr(sorted((k,L[k]) for k in CS)).encode())&0xffff|1; L['ABI']=ABI
@@ -543,6 +559,16 @@ l: .word 0x20000768''',0x08008ac4-0x08008a90)
 put(0x080105a2,J('SB'),4); put(0x08002f4e,J('EN'),4); put(0x08010bee,J('ES'),4)
 # NOAA screen: nothing calls it any more
 for a in(0x08003a8a,0x0800bab6,0x0800e296,0x0800e2a4,0x0800ca1a,0x0800ca0e): put(a,'nop\nnop',4)
+# VFO: 0 may be the first digit (088.9)
+assert p[0x080134ee-B:0x080134f0-B].hex()=='40d0'; put(0x080134ee,'nop',2)
+# store the VFO below 100 MHz with eight digits and a leading zero, otherwise it comes back as garbage after power-off
+assert p[0x080136fc-B:0x08013701-B]==b'%06d\0'; p[0x080136fe-B]=ord('8'); used.append((0x080136fe,0x080136ff))
+assert o[0x0801354a-B:0x0801354e-B]==A('bl #0x08002fa4',0x0801354a); put(0x0801354a,J('FR'),4)
+# the FM radio refused to open while there was a signal: now it starts as soon as that ends (the 'receiving' state goes back to idle first)
+assert o[0x08006d40-B:0x08006d42-B]==A('beq #0x08006d5e',0x08006d40); put(0x08006d40,'nop',2)
+# settings that no longer belong to anything
+for t,k in((b'Language',1),(b'CH-MDF',1),(b'Power on Display',1)):
+    a=p.index(t+b'\0',0x08019d80-B); assert a<0x0801a468-B; p[a:a+len(t)]=b'Unused'.ljust(len(t)); used.append((a+B,a+B+len(t)))
 # scan
 put(0x08002f5e,J('SF'),4); put(0x0800c5f8,J('SK')+'\nnop',6)
 put(0x08003ae8,J('H'),4); put(0x0800e312,J('W'),4)
@@ -573,6 +599,9 @@ pop {pc}
 .word 0x2000067c''',0x0800f280-0x0800f262)
 put(0x0800f24e,'ldr r1, [pc, #0x28]',2); put(0x0800f254,'ldr r1, [pc, #0x24]',2)
 put(0x0800f25c,'blo #0x0800f26e',2); put(0x0800f260,'bne #0x0800f272',2)
+# refused keys: explain on the screen
+for a,t,n in((0x08010b36,0x080020f4,'lkd'),(0x08010c5e,0x080020f4,'nosc'),(0x08010c66,0x080020f4,'nosc'),(0x08006dce,0x080020f4,'nogp'),(0x08006d60,0x080020f4,'nofm'),(0x0800e8fe,0x080020f4,'nosh'),(0x08002ca6,0x080020f4,'noch'),(0x0801359a,0x0801376c,'nofr'),(0x0800d50a,0x0800e858,'notx')):
+    assert o[a-B:a-B+4]==A('bl #0x%x'%t,a),hex(a); put(a,J(n),4)
 # redirect every call to the old screen routines
 MAP={0x080040f0:None,0x0800438c:'panel',0x08004674:'scr',0x08005e08:'clear5e08',0x08005c58:'icons',0x0800608c:'icon1',0x08006118:'txbar',0x080059dc:'rxbar',0x08005f28:'status',0x08003f98:'batt',0x08005364:'boot',0x0800ab4c:'menu',0x08005124:'eb',0x08003848:'ar',0x080052c0:'ef',0x08005a4c:'foot',0x08004548:'txf',0x0800a4e0:None,0x0800a724:'TA',0x0800a5e4:'TB'}
 put(0x08016084,J('HF'),4); put(0x080161ce,J('HM'),4)

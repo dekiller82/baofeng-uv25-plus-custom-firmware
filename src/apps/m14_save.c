@@ -47,39 +47,40 @@ SEC u32 store(void){
   for(i=0;i<4;i++){ r[i]=v%10|v/10%10<<4; r[4+i]=tx?r[i]:255; v/=100; }
   r[15]=4|wide<<6; for(i=0;nm[i]&&i<12;i++) r[20+i]=nm[i];
   fw_prog(AT(bk,sp),r,32); fw_flash(AT(bk,sp),q,32); for(i=0;i<32;i++) if(q[i]!=r[i]) return 0;
+  ((void(*)(void))0x0800779d)();                  /* count the zones in use again: first channel in an empty zone */
   B8(0x20002a0f)=255;                             /* have the channel list read again */
   return 1;
 }
 SEC void type(u32 d){
   const char*m=MT[d]; u32 n;
-  if(lk==d+1){ dg++; } else { if(nl>11){ fw_beep(0); return; } nl++; dg=0; lk=d+1; }
+  if(lk==d+1){ dg++; } else { if(nl>11){ fw_beep(7); return; } nl++; dg=0; lk=d+1; }
   for(n=0;m[n];n++); n=(u8)m[dg%n]; if(cs&&n>='A') n|=32; nm[nl-1]=n; nm[nl]=0; tc=90; name();
 }
 SEC u32 key(u32*ev){
   u32 c=ev[1],d=ev[0]-'0',i;
-  if(c==0x2b||(c==0x12&&(!st||st==4))) return 0;
-  if(st==4) return 0;
+  if(c==0x2b||(c==0x12&&!st)) return 0;
+  if(st==4){ ev[1]=0x12; return 0; }      /* done: any key closes */
   if(st==5){ show(1); return 1; }
   if(c==0x12){ show(st-1); return 1; }
   if(c==0x11){
-    if(st<2&&!ok){ fw_beep(0); return 1; }
+    if(st<2&&!ok){ fw_beep(7); return 1; }
     if(st<2){ if(st) nl=lk=0,nm[0]=0; show(st+1); return 1; }
     if(st==2){ lk=0; while(nl&&nm[nl-1]==32) nl--; nm[nl]=0; if(!nl) fs(nm,f); show(3); return 1; }
     if(store()){ show(4); bname(nm+0,bk); t24(90,8,nm,WHT); { char b[16]; fw_sprintf(b,"CH %03d",sp+1); t24(120,8,b,GRN); } fw_beep(4); }
-    else { fw_fill(56,0,320,148,0); t24(90,8,"Not saved",RED); t16(125,8,"This spot can't be used. Choose another one.",0,GREY); fw_beep(0); st=5; }
+    else { fw_fill(56,0,320,148,0); t24(90,8,"Not saved",RED); t16(125,8,"This spot can't be used. Choose another one.",0,GREY); fw_beep(7); st=5; }
     return 1; }
   if(!st){ if(c-0x13<4){ bk=(bk+(c<0x15?9u:1u))%10u; banks(); } return 1; }
   if(st==1){
     if(c-0x13<4){ nd=0; next(c<0x15); return 1; }
     if(c!=0x10) return 1;
-    { static u16 v; char b[8]; v=nd?v*10+d:d; if(++nd<3){ fw_sprintf(b,"CH %d_",v); line(100,"Spot",b,ACC); line(130,"","",WHT); ok=0; return 1; } nd=0; if(v-1>99u){ fw_beep(0); v=1; } sp=v-1; spot(); }
+    { static u16 v; char b[8]; v=nd?v*10+d:d; if(++nd<3){ fw_sprintf(b,"CH %d_",v); line(100,"Spot",b,ACC); line(130,"","",WHT); ok=0; return 1; } nd=0; if(v-1>99u){ fw_beep(7); v=1; } sp=v-1; spot(); }
     return 1; }
   if(st==2){
     if(c==0x17){ cs^=1; lk=0; name(); }
     else if(c==0x18){ if(nl) nm[--nl]=0; lk=0; name(); }
     else if(c==0x10&&d<10) type(d);
     return 1; }
-  if(c==0x10&&d==1){ if(!TXOK(f)){ fw_beep(0); fl(186,8,304,"Transmit is blocked on this frequency",0,RED,0,0); } else { tx^=1; sum(); } }
+  if(c==0x10&&d==1){ if(!TXOK(f)){ fw_beep(7); fl(186,8,304,"Transmit is blocked on this frequency",0,RED,0,0); } else { tx^=1; sum(); } }
   if(c==0x10&&d==2){ wide^=1; sum(); }
   return 1;
 }

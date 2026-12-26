@@ -20,7 +20,7 @@ SEC void run(void){
   hits();
 }
 SEC void own(void){
-  char b[24]; u32 i; if(mode!=1){ mode=1; nd=0; title("Range scan"); t16(130,8,"3 digits from, 3 digits to (MHz)",0,GREY); }
+  char b[24]; u32 i; if(mode!=1){ mode=1; nd=0; title("Range scan"); t16(130,8,"3 digits from, 3 to (MHz)   * = undo",0,GREY); }
   for(i=0;i<6;i++) b[i+(i>2)]=i<nd?'0'+dg[i]:'_'; b[3]='-'; b[7]=0; t24(90,110,b,ACC);
 }
 SEC void leave(void){ aud(0); fw_fill(112,0,320,24,0); mode=2; upd=0; n++; }
@@ -61,9 +61,10 @@ SEC void tick(void){
 SEC u32 key(u32*ev){
   u32 c=ev[1],d=ev[0]-'0',i,f;
   if(c!=0x10){
+    if(mode==1&&c==0x17){ if(nd) nd--; own(); return 1; }
     if(mode<2) return 0;
     if(c-0x13<4){ if(mode==3) leave(); return 1; }
-    if(c==0x17){ f=mode==3?fr(n):hf[0]; return f?save(f):(fw_beep(0),1); }
+    if(c==0x17){ f=mode==3?fr(n):hf[0]; return f?save(f):(fw_beep(7),1); }
     if(c==0x18){ aud(0); menu(); return 1; }
     return 0;
   }
@@ -75,7 +76,7 @@ SEC u32 key(u32*ev){
   if(mode==1){
     dg[nd++]=d; own(); if(nd<6) return 1;
     lo=(dg[0]*100+dg[1]*10+dg[2])*100000; hi=(dg[3]*100+dg[4]*10+dg[5])*100000; st=lo-10800000<2800000?2500:3750;
-    if(lo<1800000||hi<=lo||hi>99900000){ fw_beep(0); mode=0; own(); return 1; }
+    if(lo<1800000||hi<=lo||hi>99900000){ fw_beep(7); mode=0; own(); t16(150,8,"Use 018-999, low end first",0,YEL); return 1; }
     run(); return 1;
   }
   if(!d) return go(mode==3?fr(n):hf[0]?hf[0]:fr(n));

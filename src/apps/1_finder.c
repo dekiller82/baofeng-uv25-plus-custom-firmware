@@ -40,7 +40,11 @@ SEC u32 key(u32*ev){
   }
   return 0;
 }
+#include "x_log.h"
+static u8 v_;      /* 1 = signaallog */
 ENTRY u32 entry(u32 e,u32 a){
+  if(!e) v_=a==7;
+  if(v_){ if(!e) lopen(); else if(e==2) return lkey((u32*)a); return 1; }
   if(!e) open(); else if(e==1) tick(); else if(e==2) return key((u32*)a);
   else { fw_wr(0x7e,s7e); fw_wr(0x13,GT[0]); fw_amp(2); }
   return 1;

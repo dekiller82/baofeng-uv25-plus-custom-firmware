@@ -9,13 +9,16 @@ SEC void tag(u32 y,const char*s,u32 c){
 }
 SEC u32 chan(char*b,u32 slot,u32 v){
   u32 c=F1==3&&slot==ACT?*(volatile u16*)0x20000694:B8(slot?0x2000067c:0x2000067a); fw_sprintf(b,v?"VFO":"CH %03d",c+1); return c; }
+/* would PTT work here? same two checks as stock; restore the band number */
+SEC u32 txok(u32 f){ u32 o=B8(0x2000069a),n=((u32(*)(u32))0x08003021)(f)&255; n=n&&B8(0x20000609+B8(0x2000069a))==1; B8(0x2000069a)=o; return n; }
 SEC void hd(u32 a,u32 slot){
   char b[20]; u8*r=REC(slot); u32 big=!a&&slot==ACT,y=top(a,slot)+(big?9:8),c,k;
   cb=big?CARD:CRD2; chan(b,slot,S->vfo[slot]); fld(y,44,58,b,0,big?WHT:DGR,0);
   tx_=104;
   c=B8(0x20000687+slot); tag(y,TG+17+2*c,c==1?GRN:c?0xfd20:0xfb8a);
   tag(y,TG+(r[11]?23:25),SIL);
-  k=fw_get32(r); if(k-10800000<2800000) tag(y,TG,YEL);
+  k=fw_get32(r); if(k-8750000<2050000) tag(y,"USE FM RADIO",YEL); else if(!txok(fw_get32(r+5))) tag(y,"NO TX",RED);
+  if(k-10800000<2800000) tag(y,TG,YEL);
   c=r[10]; if(c==1||c==2) tag(y,TG+9+2*c,SIL);
   c=F0?B8(0x200005f8):r[4]; if(c) tag(y,TG+(c==1?3:6),SIL);
   c=B8(0x20000680+slot); if(c==1||c==2) tag(y,TG+(c==1?15:9),YEL);
@@ -33,7 +36,7 @@ SEC void typed(u32 e){
 #define DG(i) ((i)<n?d[i]:'-')
   for(i=0;i<3;i++) b[i]=DG(i); b[3]=0;
   if(e==15){ fld(y+76,226,80,b,1,WHT,1); return; }
-  b[3]='.'; for(;i<6;i++) b[i+1]=DG(i); b[7]=0; c[0]=DG(6); c[1]=DG(7); c[2]=0; bigt(y+33,b,c);
+  b[3]='.'; for(;i<6;i++) b[i+1]=DG(i); b[7]=0; c[0]=DG(6); c[1]=DG(7); c[2]=0; bigt(y+33,b,c); if(n) fld(y+76,16,290,"OK = done   * = point",1,SIL,0);
 }
 SEC void card(u32 a,u32 slot,u32 ch){
   char b[16]; u8*r=REC(slot); u32 big=!a&&slot==ACT,y=top(a,slot),v=S->vfo[slot],f=fw_get32(r);
@@ -44,7 +47,7 @@ SEC void card(u32 a,u32 slot,u32 ch){
   }
   hd(a,slot);
   clean(b,r+14,12); if(v) b[0]=0; else if(!b[0]) fw_sprintf(b,"CH-%03d",ch+1);
-  if(big){ freq(y+33,f); name(slot,y+76,290,b,1); }
+  if(big){ freq(y+33,f); name(slot,y+76,290,b,1); if(*(volatile u32*)0x200005cc&&!B8(0x200005f1)) typed(v?16:15); }      /* keep half-typed input when a signal starts or stops */
   else { name(slot,y+32,160,b,0); fw_sprintf(b,"%d.%05d",f/100000,f%100000); fld(y+32,176,130,b,1,SIL,1); }
 }
 SEC void mtr(u32*v){
@@ -90,6 +93,7 @@ ENTRY u32 entry(u32 e,u32 a){
   else if(e==8){ cb=CARD; fw_sprintf(b,"CH %03d",v[0]+1); fld(top(0,s)+9,44,58,b,0,WHT,0); clean(b,(u8*)v[1],12); name(s,top(0,s)+76,160,b,1); }
   else if(e==12){ cb=CARD; freq(top(0,s)+33,a); }
   else if(e==17){ fw_fill(30,0,4,210,0); fw_fill(30,316,4,210,0); fw_fill(30,4,312,1,0); fw_fill(s?105:157,4,312,s?6:3,0); fw_fill(s?237:234,4,312,s?3:6,0); }
+  else if(e==21){ cb=CARD; fld(top(0,s)+76,16,290,(char*)a,1,YEL,0); }
   else if(e>14) typed(e);
   else return menu(e,a);
   return 1;

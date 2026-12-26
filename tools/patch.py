@@ -1,9 +1,9 @@
 # makes the custom firmware from Baofeng's original file, needs only Python 3
-# usage: python tools/patch.py path/to/UV25Pro_NRF_401+_V0.23_250522.kdhx [1.2 or 1.0]
-# without a version you get 1.3, which is two files: flash step 1 first, then step 2
+# usage: python tools/patch.py path/to/UV25Pro_NRF_401+_V0.23_250522.kdhx [1.3, 1.2 or 1.0]
+# without a version you get 1.4, which is two files: flash step 1 first, then step 2
 import sys,json,base64,hashlib,os
-V={'1.3':('1.3_step1','1.3_step2'),'1.2':('1.2_step1','1.2_step2'),'1.0':('1.0',)}; v=sys.argv[2] if len(sys.argv)==3 else '1.3'
-if len(sys.argv) not in(2,3) or v not in V: raise SystemExit('usage: python tools/patch.py <original .kdhx> [1.2 or 1.0]')
+V={'1.4':('1.4_step1','1.4_step2'),'1.3':('1.3_step1','1.3_step2'),'1.2':('1.2_step1','1.2_step2'),'1.0':('1.0',)}; v=sys.argv[2] if len(sys.argv)==3 else '1.4'
+if len(sys.argv) not in(2,3) or v not in V: raise SystemExit('usage: python tools/patch.py <original .kdhx> [1.3, 1.2 or 1.0]')
 d=open(sys.argv[1],'rb').read(); out=[]
 for n in V[v]:
     P=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','patch',n+'.json')))

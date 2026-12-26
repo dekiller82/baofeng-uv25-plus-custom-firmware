@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.4
+
+**New**
+- P2000: shows Dutch fire, ambulance and police pager messages as text, with filters for service and area.
+- SOS beacon: sends SOS and your GPS position in Morse every 1, 3 or 10 minutes, and listens in between. Any FM radio can hear it.
+- Back to base has a new screen, with an arrow, a large distance and which way to turn while you walk.
+
+**Scanning and scope**
+- Scanning a zone that mixes bands goes from about 8 to about 69 channels per second (emulator).
+- The scope now measures against the noise floor, so noise no longer looks like a signal. Peaks drop slowly.
+- In the scope, **7** hides what is already there, `*` saves the strongest signal and **0** also works in channel mode.
+
+**Typing in VFO**
+- `145*5` and **OK** is enough. A frequency can start with 0.
+- Typing works while a signal comes in, and stops a VFO scan.
+- 87.5–108 MHz opens the FM radio on that station.
+- Frequencies below 100 MHz are saved correctly.
+
+**Better**
+- When a key is refused, the screen says why. `NO TX` shows where transmitting is blocked.
+- Colours, scan speed and the live meter setting survive power-off.
+- The FM radio opens after the current signal stops, instead of refusing.
+- A wrong key no longer closes an app. **Red** does.
+- The automatic key lock no longer starts inside an app.
+
 ## 1.3
 
 **One menu for everything**

@@ -3,7 +3,7 @@ typedef unsigned char u8; typedef unsigned short u16; typedef unsigned u32;
 extern void fw_fill(u32 y,u32 x,u32 w,u32 h,u32 c); extern u32 fw_text(u32 y,u32 x,const char*s,u32 h,u32 bg,u32 fg,u32 sp);
 extern void fw_flash(u32 a,void*d,u32 n),fw_prog(u32 a,const void*d,u32 n),fw_erase(u32 a),fw_bl(u32 v),fw_ms(u32 n),fw_us(u32 n);
 extern u32 fw_spi(u32 v),fw_gin(u32 p,u32 b); extern void fw_gset(u32 p,u32 b),fw_gclr(u32 p,u32 b);
-typedef struct{const u8*s; u32 n;} Ch;
+typedef struct{u16 a,n;} Ch;      /* adres /4 vanaf 0x08000000 */
 extern const Ch CH[]; extern const u16 SL[15];      /* pieces of one packed stream; unpacked length per block */
 #define BUF ((u8*)0x20003400)
 #define SEC static __attribute__((noinline))
@@ -18,7 +18,7 @@ typedef struct{u32 c,o,s;} Pk;
 #define PR ((u8*)0x20004400)
 SEC u32 bit(Pk*p,u32 c){
   u32 q=PR[c],s=p->s,b;
-  while(s<4096){ if(p->o==CH[p->c].n){ p->c++; p->o=0; } s=s<<8|CH[p->c].s[p->o++]; }
+  while(s<4096){ if(p->o==CH[p->c].n){ p->c++; p->o=0; } s=s<<8|((const u8*)(0x08000000+4*CH[p->c].a))[p->o++]; }
   b=(s&255)<q;
   if(b){ s=q*(s>>8)+(s&255); q+=(264-q)>>4; } else { s=(256-q)*(s>>8)+(s&255)-q; q-=(q+8)>>4; }
   PR[c]=q; p->s=s; return b;
@@ -70,6 +70,6 @@ __attribute__((section(".entry"),used)) void inst(void){
     }
     t[0]=k<10?'0'+k:'A'+k-10; fw_text(130,120+13*k,t,16,0,0x07e0,0);
   }
-  ln(3,"4  WRITTEN",0x07e0); ln(5,"NOW FLASH VERSION 1.3",0xffff);
+  ln(3,"4  WRITTEN",0x07e0); ln(5,"NOW FLASH PART 2",0xffff);
   stop("DONE",0x07e0);
 }

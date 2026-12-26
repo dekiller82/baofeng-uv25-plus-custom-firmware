@@ -27,6 +27,7 @@ extern u32 fw_get32(const void*p); extern void fw_put32(u32 v,void*p);
 extern void fw_flash(u32 a,void*d,u32 n),fw_prog(u32 a,const void*d,u32 n),fw_erase(u32 a);
 extern void fw_wake(void),fw_light(void),fw_vfo1(void),fw_vfo2(void),fw_mode(void),fw_area(u32 m);
 extern u32 fw_rssi(void),fw_band(u32 f),fw_rd(u32 r); extern void fw_wr(u32 r,u32 v),fw_tune(u32 f),fw_rxon(u32 v),fw_path(u32 b,u32 on);
+extern void fw_sqset(void),fw_main(void);
 extern void fw_us(u32 n),fw_ms(u32 n),fw_amp(u32 v),fw_grn(u32 v),fw_beep(u32 v),fw_af(u32 v);
 extern void fw_tone(u32 n),fw_tonon(u32 v),fw_tonoff(void);
 extern u32 t16(u32 y,u32 x,const char*s,u32 bg,u32 fg),t24(u32 y,u32 x,const char*s,u32 fg);
@@ -47,7 +48,7 @@ SEC void rxset(u32 f){
   u8 p=f>=30000000;
   MODE=f-10800000<2800000?6:7;
   fw_rxon(0); if(p+1!=pth){ pth=p+1; fw_path(0,0); fw_path(p,1); }
-  fw_tune(f); fw_rxon(1);
+  *(volatile u32*)0x200004fc=f; fw_tune(f); fw_sqset(); fw_rxon(1);      /* the threshold belongs to this frequency */
 }
 SEC void aud(u32 on){ fw_af(on); fw_amp(on?5:6); fw_grn(on); }
 SEC u32 thr(void){ u32 t=fw_rd(0x78)>>8; return t<56?56:t; }
@@ -56,10 +57,6 @@ SEC void fs(char*b,u32 f){ fw_sprintf(b,"%d.%05d",f/100000,f%100000); }
 SEC void hint(u32 y,u32 x,const char*k,const char*s){ t16(y,x,k,0,ACC); t16(y,x+(x>9?38:62),s,0,GREY); }
 SEC void db(char*b,u32 r){ r/=2; fw_sprintf(b,"-%03d",r>160?0:160-r); }
 SEC void bar(u32 y,u32 r){ char b[8]; db(b,r); r=r<40?0:(r-40)/6; meter(y,r>26?26:r,b,0); }
-SEC u32 save(u32 f){ if(!fw_band(f)){ fw_beep(0); return 1; } S->f=f; return SAVE; }
-/* send the frequency to the VFO and return to the main screen */
-SEC u32 go(u32 f){
-  if(!fw_band(f)){ fw_beep(0); return 1; }
-  if(B8(0x2000067d)) fw_mode();
-  fw_put32(f,(void*)0x2000060d); fw_vfo1(); fw_vfo2(); quit(); fw_beep(4); return 1;
-}
+SEC u32 save(u32 f){ if(!fw_band(f)){ fw_beep(7); return 1; } S->f=f; return SAVE; }
+/* send the frequency to the VFO (or the FM radio) and return to the main screen */
+extern u32 go(u32 f);

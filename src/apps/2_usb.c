@@ -19,7 +19,11 @@ SEC u32 key(u32*ev){
   else return 0;
   set(); return 1;
 }
+static u8 v_;      /* 1 = spectrum */
+#include "x_scope.h"
 ENTRY u32 entry(u32 e,u32 a){
+  if(!e) v_=a==19;
+  if(v_){ if(!e){ S->mid=fw_get32(REC(ACT)); if(!S->step) S->step=2; sopen(); } else if(e==1) stick(); else if(e==2) return skey((u32*)a); return 1; }
   if(!e) open(); else if(e==1){ if(++S->cnt>=25){ S->cnt=0; bar(94,fw_rssi()); fw_light(); } }
   else if(e==2) return key((u32*)a);
   else { fw_wr(0x3d,s3d); fw_wr(0x73,s73); aud(0); }

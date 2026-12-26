@@ -147,14 +147,14 @@ const bytes = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
 const hash = async d => [...new Uint8Array(await crypto.subtle.digest('SHA-256', d))].map(x => x.toString(16).padStart(2, '0')).join('');
 const KNOWN = {
   'ff199d6b56ac4833d01925de20f897fa5f58f558c510088adf5f1e293f0e95a5': ['Original Baofeng V0.23'],
-  [FW.v10.sha]: ['Custom firmware 1.0'], [FW.v11a.sha]: ['App installer for 1.2'], [FW.v11b.sha]: ['Custom firmware 1.2'], [FW.v13a.sha]: ['App installer for 1.3'], [FW.v13b.sha]: ['Custom firmware 1.3'],
+  [FW.v10.sha]: ['Custom firmware 1.0'], [FW.v11a.sha]: ['App installer for 1.2'], [FW.v11b.sha]: ['Custom firmware 1.2'], [FW.v13a.sha]: ['App installer for 1.3'], [FW.v13b.sha]: ['Custom firmware 1.3'], [FW.v14a.sha]: ['App installer for 1.4'], [FW.v14b.sha]: ['Custom firmware 1.4'],
   __BROKEN__
 };
 const CABLES = [[0x067b, 'Prolific cable'], [0x1a86, 'CH340 cable'], [0x0403, 'FTDI cable'], [0x10c4, 'CP210x cable']];
 const part = (k, name) => ({ data: bytes(FW[k].b64), sha: FW[k].sha, name });
-let choice = 'v13', file = null, fileMsg = '', port = null, parts = [], cur = 0, busy = false, halt = false, demo = false, lock = null, lines = [];
+let choice = 'v14', file = null, fileMsg = '', port = null, parts = [], cur = 0, busy = false, halt = false, demo = false, lock = null, lines = [];
 const log = s => { lines.push(new Date().toTimeString().slice(0, 8) + '  ' + s); $('#log').textContent = lines.slice(-300).join('\n'); };
-const plan = () => choice === 'v13' ? [part('v13a', 'the app installer'), part('v13b', 'firmware 1.3')] : choice === 'v11' ? [part('v11a', 'the app installer'), part('v11b', 'firmware 1.2')] : choice === 'v10' ? [part('v10', 'firmware 1.0')] : file ? [file] : [];
+const plan = () => choice === 'v14' ? [part('v14a', 'the app installer'), part('v14b', 'firmware 1.4')] : choice === 'v13' ? [part('v13a', 'the app installer'), part('v13b', 'firmware 1.3')] : choice === 'v11' ? [part('v11a', 'the app installer'), part('v11b', 'firmware 1.2')] : choice === 'v10' ? [part('v10', 'firmware 1.0')] : file ? [file] : [];
 
 /* one screen at a time */
 function screen(step, picture, html, s1 = '', s2 = '') {
@@ -172,6 +172,7 @@ const open = id => { const d = $('#' + id); d.open = true; d.scrollIntoView({ bl
 function stepFirmware() {
   screen(0, 'on', `<h1>Which firmware do you want?</h1><p class="lead">Back up your channels first and charge the battery.</p>
   <fieldset id="drop"><legend hidden>Firmware</legend>
+  <label class="opt"><input type="radio" name="fw" value="v14"><b>Version 1.4</b><span>1.3 plus P2000 pager messages on the screen, an SOS beacon any radio can hear, an arrow back to your base, a clearer scope, and much faster scanning when a zone mixes bands. Flashes in two parts, also when you already have 1.3.</span></label>
   <label class="opt"><input type="radio" name="fw" value="v13"><b>Version 1.3</b><span>One menu with every function, saving found signals to a channel, a sun compass, night and daylight colours, and the new look on more screens. Flashes in two parts, also when you already have 1.2.</span></label>
   <label class="opt"><input type="radio" name="fw" value="v11"><b>Version 1.2</b><span>1.0 plus a new look for the main screen and menu, and apps: signal finder, sideband, range scan, full watch, Morse and a signal log. Flashes in two parts.</span></label>
   <label class="opt"><input type="radio" name="fw" value="v10"><b>Version 1.0</b><span>The first release, without the apps. Flashes in one go. Known problem: no sound in dark mode.</span></label>
@@ -201,6 +202,7 @@ async function load(f) {
   if (fileMsg = inspect(data)) return;
   file = { data, sha, name: k ? k[0] : 'your file', fname: f.name };
   fileMsg = k ? '' : 'This file is for the UV-25 Plus, but this tool doesn\'t know this version. Only continue if you trust where it came from.';
+  if (sha === FW.v14b.sha) fileMsg = 'The apps and new screens in the 1.4 only work after the app installer. Choose Version 1.4 above to do both.';
   if (sha === FW.v13b.sha) fileMsg = 'The apps and new screens in 1.3 only work after the app installer. Choose Version 1.3 above to do both.';
   if (sha === FW.v11b.sha) fileMsg = 'The apps and new screens in 1.2 only work after the app installer. Choose Version 1.2 above to do both.';
 }

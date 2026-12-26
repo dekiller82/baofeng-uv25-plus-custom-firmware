@@ -30,14 +30,12 @@ extern u32 as_bank(u32 z,u32 slot); extern void as_RD(void),as_CL(void);
 extern u32 fw_rd(u32 r); extern void fw_wr(u32 r,u32 v); extern void fw_path(u32 b,u32 on),fw_mode(void),fw_gpage(u32 i),fw_prog(u32 a,const void*d,u32 n);
 extern void *memcpy(void*,const void*,u32);
 typedef struct{u32 f,t; char n[12];} Log;
-typedef struct{u8 app,was,cnt,last,vfo[2],step,row,x,pk,pkx,bit,live,p1,p2,p3;u32 mid,t;Log g[7]; u8 gi,gh,gon,path,n,bok,z1,z2; u16 gsave,brg; u32 f; u8 b[16];} St;
+typedef struct{u8 app,was,cnt,last,vfo[2],step,row,x,pk,pkx,bit,live,p1,p2,p3;u32 mid,t;Log g[7]; u8 gi,gh,gon,path,n,bok,z1,z2; u16 gsave,brg; u32 f; u8 b[16]; const char*msg; u32 mt;} St;
 #define S ((St*)0x20002b00)
 #define SEC __attribute__((noinline))
-#define COL ((const u16*)coltab)
-const u16 coltab[8]={0x0010,0x033f,0x07f0,0x07e0,0xffe0,0xfd20,0xf980,0xf800}; const u8 steps[6]={2,5,10,20,40,80};
 const char T_mode[]="H\0L\0M\0W\0N\0+\0-\0R\0AM\0CT\0DC\0T";
 
-const char K1[]="A VFO",K2[]="A %03d",K3[]="ZONE %d",K5[]="%d.%05d -%03ddBm",K6[]="CH-%03d",KF[]="%d.%05d",KV[]="VFO";
+const char K1[]="A VFO",K2[]="A %03d",K3[]="ZONE %d",K6[]="CH-%03d",KF[]="%d.%05d",KV[]="VFO";
 SEC u32 t16(u32 y,u32 x,const char*s,u32 bg,u32 fg){return x+fw_text(y,x,s,16,bg,fg,0);}
 SEC u32 t24(u32 y,u32 x,const char*s,u32 fg){return x+fw_text(y,x,s,25,0,fg,0);}
 SEC u32 pill(u32 y,u32 x,const char*s,u32 bg){
@@ -150,21 +148,18 @@ SEC void agc(void){
   } else { if(!S->gon) return; S->gon=0; S->gh=0; i=0; fw_wr(0x7e,S->gsave); }
   S->gi=i; fw_wr(0x13,GT[i]);
 }
-SEC u32 binf(u32 x){ return S->mid+((int)x-80)*(steps[S->step]*125); }
-SEC void label(void){ char b[16]; u32 i,f; for(i=0;i<3;i++){ f=binf(i*80); fw_sprintf(b,"%d.%03d",f/100000,f%100000/100); t16(222,i*128+4,b,0,0xffff);} }
-SEC void scope(void){
-  char b[32]; u32 x=S->x,r,h,f;
-  {
-    fw_rxon(0); fw_tune(binf(x)); fw_rxon(1); fw_us(3000);
-    r=fw_rssi(); h=r<38?2:r>148?112:r-36;
-    if(r/2>S->pk){S->pk=r/2;S->pkx=x;}
-    f=COL[h>>4]; fw_fill(54,x*2,2,112-h,0x0041); fw_fill(166-h,x*2,2,h,f); fw_fill(170+2*S->row,x*2,2,2,f);
-    if(++x>=160){ x=0; if(++S->row>=25)S->row=0; fw_fill(170+2*S->row,0,320,2,0xffff);
-      f=binf(S->pkx); fw_sprintf(b,K5,f/100000,f%100000,160-S->pk); t16(32,100,b,0x0a2c,0xffff); S->pk=0; fw_light(); }
-  }
-  S->x=x;
-}
-SEC void restart(void){ S->x=S->row=S->pk=0; title("Scope"); label(); }
+/* explain a refused key: 2 s in the name line of the active slot. tick draws it, because a refusal is often followed by a redraw */
+SEC void why(const char*s){ S->msg=s; S->mt=200; }
+SEC void say(const char*s){ fw_beep(7); why(s); }
+void lkd(void){ say("Locked: hold * to open"); }
+void nosc(void){ say(B8(0x2000067d)?"No channels to scan":"Set Freq Range first"); }
+void nogp(void){ say("GPS is off"); }
+void nofm(void){ say("FM radio is disabled"); }
+void nosh(void){ say("No repeater shift set"); }
+void noch(void){ say("Not in this zone"); }
+extern void fw_voice2(u32 a,u32 b),fw_disp(void);
+void nofr(u32 a,u32 b){ fw_voice2(a,b); why("Out of range"); }
+void notx(void){ fw_disp(); why(B8(0x20000686)&&B8(0x20000620)==1?"Channel is busy":B8(0x20000569)>4?"Battery too low to send":"Can't transmit here"); }
 u32 image(u32 a,u32 d,u32 max){
   u32*h=(u32*)d,c=~0,i,n; u8*p;
   fw_flash(a,h,max); n=h[2]&0xffff;
@@ -175,30 +170,6 @@ u32 image(u32 a,u32 d,u32 max){
   h[0]=0; return 0;
 }
 SEC void quit(void);
-/* back to base: stored in the free part of the settings flash, next slot each time */
-#define BA 0xa300
-SEC void base(u32 save){
-  u32 a,i; u8 b[16];
-  for(a=BA;a<0xb000;a+=16){
-    fw_flash(a,b,16);
-    if(b[0]==0xb5){ if(!save){ memcpy(S->b,b,16); S->bok=1; } continue; }
-    if(!save) return;
-    for(i=0;i<16&&b[i]==255;i++);
-    if(i==16){ fw_prog(a,S->b,16); return; }
-  }
-}
-const char NB[]="N\0 NE\0E\0 SE\0S\0 SW\0W\0 NW\0N\0";
-SEC void showbase(void){
-  char b[16]; const char*m=0; u32 v,c;
-  if(!B8(0x20000778)) m="GPS is off "; else if(!POS[0]) m="No GPS fix "; else if(!S->bok) m="No base yet";
-  c=m?m[3]:1; if(S->row!=c){ S->row=c; fw_fill(0,0,320,240,0); }
-  if(m) t24(100,110,m,0xffe0);
-  else {
-    memcpy(GR+8,S->b+1,14); GR[7]=1; fw_gpage(1); v=450-S->brg; if(v>=360) v-=360;
-    fw_fill(214,232,88,25,0); fw_sprintf(b,"%d",v); t24(214,232,b,ACC); t24(214,276,NB+(v+22)/45*3,ACC);
-  }
-  fw_fill(8,0,160,28,0); t24(8,8,"Back to base",ACC); t16(12,200,"0 = save here",0,GREY);
-}
 SEC void morse(void){
   if(++S->cnt<15) return;
   S->cnt=0;
@@ -210,17 +181,19 @@ SEC void morse(void){
 SEC void quit(void){
   u32 a=S->app; S->app=0;
   if(a==4) ov(4,0);
-  if(a==1||a==4) RXS=0;
+  if(a==4) RXS=0;
   if(a==2){ fw_red(0); fw_grn(0); }
   fw_light(); fw_area(0); as_RD();
 }
 void tick(void){
   u32 a=S->app,rx; S->t++;
+  if(a) H16(0x20000630)=100;      /* no automatic key lock inside an app */
+  if(S->mt){ if(F1||a) S->mt=0; else { if(S->mt==200) ov(21,(u32)S->msg); if(!--S->mt) as_RD(); } }
   agc();
-  if(a==1||a==4){ if(!F0&&!F1){ if(a==1)scope(); else ov(1,0); return;} quit(); a=0; }
+  /* p1: the beacon app transmits by itself, the normal transmit routine keeps running */
+  if(a==4){ if(S->p1||(!F0&&!F1)){ ov(1,0); if(!F0) return; } else { quit(); a=0; } }
   fw_radio();
   if(a==2) morse();
-  if(a==5&&++S->cnt>=200){ S->cnt=0; showbase(); }
   rx=RXS==4&&!F0&&(F1==0||F1==3);
   if(rx&&!S->was) note();
   S->was=rx;
@@ -233,23 +206,54 @@ void scanpill(u32 ch,u8*n){
   y=top(0,ACT); fw_sprintf(b,K2,ch+1); b[0]+=ACT; pill(y+2,6,b,ACC);
 }
 void hold(u32 d);
+/* save colors, scan speed and meter: each choice adds 1 byte, the last one counts. 0xa0-a3 = colors only (old) */
+#define CFG 0x189000
+extern void fw_erase(u32 a);
+void cfg(u32 w){
+  u32 i; u8 b,*z=(u8*)0x20002a00;
+  for(i=0;i<256;i++){
+    fw_flash(CFG+i,&b,1); if(b==255) break;
+    if((b&0xfc)!=0xa0&&(b&0xf0)!=0xc0) return;      /* unknown content is left alone */
+    if(!w){ z[8]=b&3; if(b&0x40){ z[3]=b>>2&1; S->live=b>>3&1; } }
+  }
+  if(!w) return;
+  if(i==256){ fw_erase(CFG); i=0; }
+  b=0xc0|z[8]&3|z[3]<<2|S->live<<3; fw_prog(CFG+i,&b,1);
+}
+/* finish half-typed input: * = point (88*9), OK = done (the rest becomes 0) */
+extern void fw_vfoin(u32*q),fw_chin(u32*q);
+SEC u32 ent(u32 c){
+  u32*q=(u32*)0x200005c8,n=q[1],ch=B8(0x2000067e),i; u8*d=(u8*)q+18;
+  if(!n||c!=0x11&&(c!=0x17||ch)) return 0;
+  while(n<3){ for(i=n++;i;i--) d[i]=d[i-1]; d[0]='0'; }      /* pad on the left: 88 = 088, channel 5 = 005 */
+  if(c==0x11&&!ch) while(n<6) d[n++]='0';
+  q[0]=50; q[1]=n;
+  if(c==0x17) ef(); else if(ch) fw_chin(q); else fw_vfoin(q);
+  return 1;
+}
+/* frequency from an app: broadcast goes to the FM radio, the rest to the VFO; back to the main screen */
+extern void fw_main(void),fw_fm(void);
+u32 go(u32 f){
+  if(f-8750000<2050000){ H16(0x200001c2)=f/10000; quit(); fw_fm(); return 1; }
+  if(!fw_band(f)){ fw_beep(7); return 1; }
+  fw_main();      /* dual watch may still be on the other slot: 67d is then the state of that slot */
+  if(B8(0x2000067d)) fw_mode();
+  fw_put32(f,(void*)0x2000060d); fw_vfo1(); fw_vfo2(); quit(); fw_beep(4); return 1;
+}
+extern void fw_scoff(void);
 /* returns 1 when the key was handled */
 u32 key(u32*ev){
-  u32 a=S->app,c=ev[1],d=c==0x10?ev[0]-'0':99,f;
+  u32 a=S->app,c=ev[1];
   if(!a){
+    if(!F1&&ent(c)) return 1;
+    if(F1==3&&c==0x10&&!B8(0x2000067d)){ fw_scoff(); return 0; }      /* digit during a VFO scan: scan off, the digit counts; with channels = skip */
     if(F1){ if(c==0x12&&F1==3) ev[1]=0x18; if(F1==5&&c-0x10<9) ev[1]=6; return 0; }      /* monitor started from the menu: any key stops it (6 = side key released); red stops a scan */
     if(c==0x0c){ hold(0); return 1; }
     S->f=c; return c==0x2b||c==0x11?ov(0,13):0; }
-  if(a==4&&ov(2,(u32)ev)) return 1;
-  if(a==1){
-    f=steps[S->step]*5000;
-    if(c-0x13<4){S->mid+=c<0x15?f:-f; restart(); return 1;}
-    if(d-1<6){S->step=d-1; restart(); return 1;}
-    if(!d&&!B8(0x2000067d)){ f=binf(S->pkx); if(fw_band(f)){fw_put32(f,(void*)0x2000060d); fw_vfo1(); fw_vfo2();} }
+  if(a==4){
+    if(ov(2,(u32)ev)) return 1;
+    c=ev[1]; if(ev[0]<256&&(c==2||c-0x0c<20&&c!=0x12)){ fw_beep(7); return 1; }      /* a key without a function no longer closes the app; red does */
   }
-  if(a==5&&!d){
-    if(POS[0]&&B8(0x20000778)){ S->b[0]=0xb5; memcpy(S->b+1,POS+3,14); S->b[15]=0; S->bok=1; base(1); fw_beep(4); showbase(); } else fw_beep(0);
-    return 1; }
   quit(); hold(ev[0]-256); return 1;      /* 256+digit = chosen in the menu, anything else does nothing */
 }
 /* digit held on the main screen */
@@ -257,24 +261,26 @@ void hold(u32 d){
   u8*z=(u8*)0x20002a00; u32 v;
   if(F1||S->app||d==8||d>9) return;
   fw_entry0();
-  if(d==6||d==4){ if(!ov(0,d/2+5)) fw_beep(0); return; }
+  if(d!=5&&!(d&1)&&d||d==7){ if(!ov(0,d==2?19:d==7?31:d/2+5)) fw_beep(7); return; }      /* 19 = spectrum, 31 = back to base */
   if(d==0) as_CL();
-  else if(d==1) S->live^=1;
-  else if(d==3||d==9){ z+=d==3?3:4; v=*z^=1; fw_red(0); fw_grn(0); fw_bl(1); as_RD(); fw_beep(v?0:4); return; }
-  else { S->app=d==2?1:d==5?2:5; S->cnt=S->bit=S->row=0;
-    if(d==2){ fw_wake(); fw_grn(0); RXS=0; fw_amp(6); S->mid=fw_get32(REC(ACT)); if(!S->step)S->step=2; restart(); return; }
-    if(d==5){ fw_fill(0,0,320,240,0xffff); fw_text(108,140,"SOS",25,0xffff,0xf800,0); return; }
-    if(!S->bok) base(0); showbase(); }
+  else if(d==1){ S->live^=1; cfg(1); }
+  else if(d==3||d==9){ z+=d==3?3:4; v=*z^=1; if(d==3) cfg(1); fw_red(0); fw_grn(0); fw_bl(1); as_RD(); fw_beep(v?0:4); return; }
+  else { S->app=2; S->cnt=S->bit=0; fw_fill(0,0,320,240,0xffff); fw_text(108,140,"SOS",25,0xffff,0xf800,0); return; }
   fw_beep(4);
 }
 /* startup without a logo: clear the screen, load the module */
-void boot(void){ image(0x171000,BG,2048); ov(20,0); fw_fill(0,0,320,240,0); fw_bl(1); }
+void boot(void){ S->mt=0; image(0x171000,BG,2048); cfg(0); ov(20,0); fw_fill(0,0,320,240,0); fw_bl(1); }
 /* color theme: 0 = normal; the SOS light always stays white */
 u32 tc(u32 c){ return B8(0x20002a08)&&S->app!=2?ov(19,c):c; }
 /* date from RMC sentences, which the stock firmware skips */
 void gdate(const u8*p){
-  u32 i,k=0; if(p[4]!='M') return;      /* only RMC has an M there */
-  for(i=0;k<9;i++){ if(i>75) return; if(p[i]==',') k++; }
+  u32 i,k=0,c,v=0,q=0,w=0; if(p[4]!='M') return;      /* only RMC has an M there */
+  for(i=0;k<9;i++){
+    if(i>75) return; c=p[i];
+    if(c==','){ if(q<2) v*=10; if(k==7) w=v; k++; if(k<9) v=q=0; }
+    else if(c=='.') q=1; else if(q<2&&c-'0'<10){ v=v*10+c-'0'; if(q) q=2; }
+  }
+  B8(0x20002a0c)=w>255?255:w; B8(0x20002a0d)=v/20;      /* speed in 0.1 knot, walking direction in steps of 2 degrees */
   p+=i; for(k=0;k<4;k++) if(p[k]-'0'>9u) return;
   B8(0x20002a0a)=p[0]*10+p[1]-528; B8(0x20002a0b)=p[2]*10+p[3]-528;
 }
