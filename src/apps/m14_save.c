@@ -3,7 +3,7 @@
 /* save a found frequency (S->f) as a channel: bank, free spot, name, check.
    Only writes to a spot that is completely empty (32 x FF); never erases anything. */
 #define TXOK(f) (((u32(*)(u32))0x08003021)(f)&255)
-static u32 f; static u8 st,bk,sp,ok,nd,dg,nl,lk,tc,cs,tx,wide; static char nm[13];
+static u32 f,tf,tn; static u8 st,bk,sp,ok,nd,dg,nl,lk,tc,cs,tx,wide; static char nm[13];
 static const char MT[10][6]={" 0","1.-/","ABC2","DEF3","GHI4","JKL5","MNO6","PQRS7","TUV8","WXYZ9"};
 #define AT(k,i) (3200*(k)+32*(i))
 SEC u32 blank(u32 k,u32 i){ u8 b[32]; u32 j; fw_flash(AT(k,i),b,32); for(j=0;j<32;j++) if(b[j]!=255) return 0; return 1; }
@@ -41,10 +41,11 @@ SEC void show(u32 s){
   if(s==3){ sum(); foot("OK = SAVE","BACK"); }
 }
 SEC u32 store(void){
-  u8 r[32],q[32]; u32 i,v=f;
+  u8 r[32],q[32]; u32 i,v=f,w=tf;
   if(!blank(bk,sp)) return 0;
   for(i=0;i<32;i++) r[i]=i<16?0:255;
-  for(i=0;i<4;i++){ r[i]=v%10|v/10%10<<4; r[4+i]=tx?r[i]:255; v/=100; }
+  for(i=0;i<4;i++){ r[i]=v%10|v/10%10<<4; r[4+i]=tx?w%10|w/10%10<<4:255; v/=100; w/=100; }
+  if(tx){ r[10]=tn; r[11]=tn>>8; }
   r[15]=4|wide<<6; for(i=0;nm[i]&&i<12;i++) r[20+i]=nm[i];
   fw_prog(AT(bk,sp),r,32); fw_flash(AT(bk,sp),q,32); for(i=0;i<32;i++) if(q[i]!=r[i]) return 0;
   ((void(*)(void))0x0800779d)();                  /* count the zones in use again: first channel in an empty zone */
@@ -64,7 +65,7 @@ SEC u32 key(u32*ev){
   if(c==0x12){ show(st-1); return 1; }
   if(c==0x11){
     if(st<2&&!ok){ fw_beep(7); return 1; }
-    if(st<2){ if(st) nl=lk=0,nm[0]=0; show(st+1); return 1; }
+    if(st<2){ if(st){ lk=0; for(nl=0;nm[nl];nl++); } show(st+1); return 1; }
     if(st==2){ lk=0; while(nl&&nm[nl-1]==32) nl--; nm[nl]=0; if(!nl) fs(nm,f); show(3); return 1; }
     if(store()){ show(4); bname(nm+0,bk); t24(90,8,nm,WHT); { char b[16]; fw_sprintf(b,"CH %03d",sp+1); t24(120,8,b,GRN); } fw_beep(4); }
     else { fw_fill(56,0,320,148,0); t24(90,8,"Not saved",RED); t16(125,8,"This spot can't be used. Choose another one.",0,GREY); fw_beep(7); st=5; }
@@ -80,12 +81,14 @@ SEC u32 key(u32*ev){
     else if(c==0x18){ if(nl) nm[--nl]=0; lk=0; name(); }
     else if(c==0x10&&d<10) type(d);
     return 1; }
-  if(c==0x10&&d==1){ if(!TXOK(f)){ fw_beep(7); fl(186,8,304,"Transmit is blocked on this frequency",0,RED,0,0); } else { tx^=1; sum(); } }
+  if(c==0x10&&d==1){ if(!TXOK(tf)){ fw_beep(7); fl(186,8,304,"Transmit is blocked on this frequency",0,RED,0,0); } else { tx^=1; sum(); } }
   if(c==0x10&&d==2){ wide^=1; sum(); }
   return 1;
 }
 ENTRY u32 entry(u32 e,u32 a){
-  if(!e){ f=S->f; tx=0; cs=0; bk=as_bank(0,ACT); wide=!(f-44600000<20000); show(0); }
+  if(!e){ u32*h=(u32*)0x200045c0; f=tf=S->f; tx=0; tn=0; nm[0]=0;
+    if(h[0]==0x52505452&&h[1]==f){ tf=h[2]; tn=h[3]; for(tx=0;tx<12;tx++) nm[tx]=((u8*)(h+4))[tx]; nm[12]=0; tx=tf!=f&&TXOK(tf); } h[0]=0;      /* repeater from an extra app */
+     cs=0; bk=as_bank(0,ACT); wide=!(f-44600000<20000); show(0); }
   else if(e==1){ if(tc&&!--tc&&lk){ lk=0; if(st==2) name(); } fw_light(); }
   else if(e==2) return key((u32*)a);
   return 1;

@@ -1,18 +1,19 @@
 # Flashing the UV-25 Plus
 
-You need the radio with a **charged battery**, a programming cable, and a computer with **Chrome or Edge** (Windows, macOS or Linux). Nothing has to be installed. Once you have the file, you don't need internet either.
+You need the radio with a **charged battery**, a programming cable, and a computer with **Chrome or Edge** (Windows, macOS or Linux). Nothing has to be installed.
 
-**Back up your channels first**, with CHIRP or the Baofeng software.
+**Back up your channels first**, with CHIRP, the Baofeng software or **Channels** in the toolkit.
 
-1. Download [`UV-25-Plus-flasher.html`](https://github.com/dekiller82/baofeng-uv25-plus-custom-firmware/releases/latest/download/UV-25-Plus-flasher.html), open it in Chrome or Edge and choose **Version 1.4**. The firmware is inside the file.
+1. Open the [toolkit](https://dekiller82.github.io/baofeng-uv25-plus-custom-firmware/) in Chrome or Edge, choose **Firmware** and then **Version 1.5**. To do this without internet, [download it](https://github.com/dekiller82/baofeng-uv25-plus-custom-firmware/releases/latest/download/UV-25-Plus-flasher.html) first. The firmware is inside the page.
 2. Plug the **USB end** of the cable into the computer. Leave the radio end loose. Click **Choose cable** and pick it from the list.
 3. Put the radio in [flash mode](#flash-mode).
 4. Plug the cable into the radio. Push it in all the way.
 5. Click **Start flashing** and don't touch anything until it is done.
-6. Version 1.4 has [two parts](#two-parts). The page guides you through both.
+6. Version 1.5 has [two parts](#two-parts). The page guides you through both.
 7. **Unplug the cable from the radio**, then switch the radio off and on. With the cable in, the buttons and the speaker don't work.
+8. Plug the cable back in with the radio on normally, and [load the extra apps](#extra-apps).
 
-![The flasher](docs/img/flasher.png)
+![The toolkit while flashing](docs/img/flasher.png)
 
 ## Flash mode
 
@@ -30,12 +31,12 @@ If the radio starts normally, switch it off and try again.
 
 ## Two parts
 
-The radio has two memory chips, and the cable can only write to one of them. So 1.4 is installed in two steps:
+The radio has two memory chips, and flash mode can only write to one of them. So 1.5 is installed in two steps. **Always flash both**, also when you update. They belong together:
 
 | Part | What it does |
 |---|---|
 | **1. Installer** | Temporary firmware. It copies the apps and screens to the second chip |
-| **2. Firmware** | The real 1.4 |
+| **2. Firmware** | The real 1.5 |
 
 After part 1 the radio restarts by itself. Wait until the screen says **DONE** with `0` to `9` and `A` to `E` in green. Unplug the cable, go back to flash mode and flash part 2.
 
@@ -48,7 +49,13 @@ After part 1 the radio restarts by itself. Wait until the screen says **DONE** w
 | `IN USE, NOTHING WRITTEN` or `UNKNOWN CHIP` | Your radio is different from the one this was made for. Use version 1.0 and open an issue with a photo |
 | It stops at line 1 | This radio can't run the apps. Take the battery out and use version 1.0 |
 
-**Updating from 1.2 or 1.3** works the same way. You need both parts again. Your signal log and priority channels stay.
+**Updating from 1.2, 1.3 or 1.4** works the same way. Your channels, signal log and priority channels stay.
+
+## Extra apps
+
+After both parts, the toolkit asks which [extra apps](MANUAL.md#extra-apps) you want. This step does **not** use flash mode: switch the radio on normally, wait for the main screen and plug the cable in. Loading takes about a minute, and the radio restarts by itself.
+
+The apps only work on version 1.5. You can change the set later under **Apps**.
 
 ## The radio stays black or doesn't turn on
 
@@ -71,7 +78,7 @@ Flash mode is separate from the firmware, so you can almost always get back in.
 
 ## Back to the original firmware
 
-In the flasher, choose **Another file** and open `UV25Pro_NRF_401+_V0.23_250522.kdhx` from [Baofeng's update package](https://baofeng.s3.amazonaws.com/Baofeng_UV-25_Plus_Firware_Update_Guide_20250526.zip). Keep a copy next to the flasher, for when there is no internet.
+In the toolkit, choose **Firmware**, open **Older versions and other files**, choose **Another file** and open `UV25Pro_NRF_401+_V0.23_250522.kdhx` from [Baofeng's update package](https://baofeng.s3.amazonaws.com/Baofeng_UV-25_Plus_Firware_Update_Guide_20250526.zip). Keep a copy next to the toolkit, for when there is no internet.
 
 Baofeng's own guide ends with a reset in menu 27. That can erase your channels, so only do it if the radio behaves strangely.
 

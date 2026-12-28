@@ -521,7 +521,7 @@ for n in sorted(sz,key=lambda n:-sz[n]):
     if L[n]>f[0]: free.append([f[0],L[n]])
     f[0]=L[n]+sz[n]
 print('over',sorted([f[1]-f[0] for f in free if f[1]>f[0]])[::-1])
-if miss: print('DOES NOT FIT',miss,sum(k for _,k in miss)); print(sorted(CS.items(),key=lambda x:-x[1][0])); raise SystemExit(1)
+if miss: print('PAST NIET',miss,sum(k for _,k in miss)); print(sorted(CS.items(),key=lambda x:-x[1][0])); raise SystemExit(1)
 L['G']=L['GS']+4; import json; json.dump(FREE,open('free.json','w'))
 import zlib
 ABI=0x55560000|zlib.crc32(repr(sorted((k,L[k]) for k in CS)).encode())&0xffff|1; L['ABI']=ABI

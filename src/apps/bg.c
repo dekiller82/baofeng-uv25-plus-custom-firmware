@@ -22,7 +22,7 @@ ENTRY u32 entry(u32 e,u32 a){
 }
 /* a = block in the external flash: 2..8 apps, 13 menu, 14 save channel, 15 sun compass; +16 = second part in that block; the log (7) is in block 2, block 7 is P2000 (23) */
 SEC u32 openapp(u32 a){
-  in=0; if(!image(0x170000+(a==7?2:a&15)*0x1000,APP,4096)) return 0; in=a;
+  in=0; if(!image(0x170000+((a==7?2:a&15)+(a>>5)*26)*0x1000,APP,4096)) return 0; in=a;
   fw_wake(); fw_grn(0); RXS=0; fw_amp(6);
   if(S->gon){ S->gon=S->gh=S->gi=0; fw_wr(0x7e,S->gsave); fw_wr(0x13,GT[0]); }
   S->app=4; S->cnt=S->bit=S->row=0; id=a; run(0,a); return 1;
@@ -91,6 +91,7 @@ SEC u32 old(u32*v){
   tg=0; return w;
 }
 SEC u32 ui(u32 e,u32 a){
+  if(e==22) return (a||!S->app)&&image(0x18bc00,0x20004e00,1024)?((Ov)0x20004e11)(a,a):0;      /* record the route (Spots and route) */
   if(e==19) return th(a);
   if(!fok){ u32 m; fw_flash(FNT,&m,4); if(m!=*(u32*)0x20002c00) return 0; fok=1; }
   if(e==20) return 1;

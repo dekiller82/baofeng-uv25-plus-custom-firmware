@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.5
+
+**Toolkit**
+- One [web page](https://dekiller82.github.io/baofeng-uv25-plus-custom-firmware/) for firmware, apps, channels and the manual. It replaces the flasher and also works as a downloaded file.
+- Channel editor: read, edit, back up and write 1000 channels. Paste from Excel, Google Sheets or any CSV, and open or save CHIRP files.
+
+**Extra apps, loaded over the cable**
+- Repeater book: the nearest of 348 repeaters in the Netherlands, Belgium, Luxembourg and Germany, with shift and tone.
+- What's active: runs through known channels or nearby repeaters and lists who is on the air.
+- Tone finder: shows the CTCSS or DCS tone of a signal.
+- Survival guide: 70 topics with word search.
+- Frequency book: distress, ship, walkie-talkie, CB, ham, aircraft and weather channels per region.
+- Spots and route: save places, record your walk and follow it back.
+
+**Better**
+- P2000 receives more, because it keeps listening while the transmitter is on. On one radio: 283 of 354 frames, against 94 of 193 with 1.4.
+- Saving a repeater or a found tone also saves the shift and tone.
+- The shift and tone of a repeater are cleared when you tune to another frequency from an app.
+
 ## 1.4
 
 **New**

@@ -1,6 +1,6 @@
 # Manual
 
-For firmware 1.4 on the Baofeng UV-25 Plus. Back to the [README](README.md).
+For firmware 1.5 on the Baofeng UV-25 Plus. Back to the [README](README.md).
 
 - [Flashing](#flashing)
 - [First check](#first-check)
@@ -11,6 +11,7 @@ For firmware 1.4 on the Baofeng UV-25 Plus. Back to the [README](README.md).
 - [Scanning](#scanning)
 - [Spectrum scope](#spectrum-scope)
 - [Apps](#apps): [signal finder](#1-signal-finder), [sideband](#2-sideband-usb), [range scan](#3-range-scan), [full watch](#4-full-watch), [Morse decoder](#5-morse-decoder), [signal log](#6-signal-log), [nearby catcher](#7-nearby-catcher), [sun compass](#8-sun-compass), [colours](#9-colours)
+- [Extra apps](#extra-apps): [repeater book](#repeater-book), [tone finder](#tone-finder), [what's active](#whats-active), [frequency book](#frequency-book), [survival guide](#survival-guide), [spots and route](#spots-and-route)
 - [P2000](#p2000)
 - [Save a signal to a channel](#save-a-signal-to-a-channel)
 - [Back to base](#back-to-base)
@@ -19,6 +20,7 @@ For firmware 1.4 on the Baofeng UV-25 Plus. Back to the [README](README.md).
 - [Dark mode](#dark-mode)
 - [Zones for A and B](#zones-for-a-and-b)
 - [Airband and AM](#airband-and-am)
+- [Channels in the toolkit](#channels-in-the-toolkit)
 - [Problems](#problems)
 
 ## Flashing
@@ -46,13 +48,14 @@ The bottom of the screen explains the item you are on and shows its shortcut. Ye
 
 | Menu | Items |
 |---|---|
-| **1 Scan & find** | [Scan channels](#scanning), scan speed, undo skips, [range scan](#3-range-scan), [spectrum scope](#spectrum-scope), [nearby catcher](#7-nearby-catcher), [full watch](#4-full-watch), [signal log](#6-signal-log), frequency search, [P2000](#p2000) |
-| **2 Radio** | [VFO / channels](#typing-a-frequency), switch A / B, transmit power, reverse, monitor, FM radio, [sideband](#2-sideband-usb), [Morse](#5-morse-decoder), DTMF dial |
-| **3 Position** | [Back to base](#back-to-base), [sun compass](#8-sun-compass), my position, [signal finder](#1-signal-finder) |
-| **4 Emergency** | [SOS beacon](#sos-beacon), [SOS light](#sos-light), signal finder, back to base, alarm |
-| **5 Screen** | [Colours](#9-colours), [dark mode](#dark-mode), signal meter, lock keys |
+| **1 Scan & find** | [Scan channels](#scanning), scan speed, undo skips, [range scan](#3-range-scan), [spectrum scope](#spectrum-scope), [nearby catcher](#7-nearby-catcher), [full watch](#4-full-watch), [signal log](#6-signal-log), frequency search, [P2000](#p2000), [what's active](#whats-active) |
+| **2 Radio** | [VFO / channels](#typing-a-frequency), switch A / B, transmit power, reverse, monitor, FM radio, [sideband](#2-sideband-usb), [Morse](#5-morse-decoder), DTMF dial, [frequency book](#frequency-book), [repeater book](#repeater-book), [tone finder](#tone-finder) |
+| **3 Position** | [Back to base](#back-to-base), [spots and route](#spots-and-route), [sun compass](#8-sun-compass), my position, [signal finder](#1-signal-finder) |
+| **4 Emergency** | [SOS beacon](#sos-beacon), [SOS light](#sos-light), signal finder, [survival guide](#survival-guide), alarm |
+| **5 Screen** | [Colours](#9-colours), [dark mode](#dark-mode), signal meter, lock keys, [extra apps](#extra-apps) |
 | **6 Settings** | The stock settings menu, including [zones](#zones-for-a-and-b) |
 
+- **Groups 1 and 2** have more than ten items. Scroll down for the ones without a number.
 - **Alarm** asks for a second **OK**, so you can't start it by accident. **Red** stops it. The menu shows whether it only makes sound or also transmits. You choose that in **Settings**.
 - **Monitor** stays on until you press a key.
 - **Lock keys:** hold **\*** to unlock.
@@ -167,7 +170,7 @@ The scope looks at one frequency at a time. A short transmission can fall betwee
 
 ![Apps](docs/img/apps.png)
 
-All apps are in the [menu](#the-menu). You can also hold the **red key** on the main screen and press a number. **Red** closes an app. The radio doesn't scan or listen to your channels while an app is open, except in full watch.
+These nine are built in and are all in the [menu](#the-menu). You can also hold the **red key** on the main screen and press a number. **Red** closes an app. The radio doesn't scan or listen to your channels while an app is open, except in full watch.
 
 Several apps can put a frequency in the VFO. That **overwrites the frequency you had there**.
 
@@ -302,6 +305,78 @@ Without a saved base, the line points north. If the GPS gives no date, the radio
 
 **1** is normal, **2** is red on black for the dark, **3** is dark on white for bright sun. The radio remembers your choice.
 
+## Extra apps
+
+You load these with the [toolkit](https://dekiller82.github.io/baofeng-uv25-plus-custom-firmware/): choose **Apps**, tick what you want and follow the steps. The radio is switched on normally, not in flash mode.
+
+- **They only work on version 1.5 of this firmware.** After flashing another version, load them again.
+- Loading replaces the whole set. Channels, settings, spots and routes stay.
+- They have their own place in the menu, and **Screen**, **Extra apps** lists the ones you loaded.
+- `Not loaded` means the app isn't on the radio. `The data is damaged` means loading was interrupted. Load the apps again.
+
+In every list, **OK** tunes the radio and **\*** saves a channel.
+
+### Repeater book
+
+![Repeater book](docs/img/repeaters.png)
+
+In the menu under **Radio**. A repeater listens on one frequency and sends what it hears out again on another, from a high place. To use one you need its frequency, the shift and usually a tone. This app sets all three.
+
+| Key | Function |
+|:---:|---|
+| **OK** | Tune to it, with shift and tone |
+| **\*** | Save it as a channel, with shift and tone |
+| **5** | Nearest first, or A to Z |
+| **#** | What is near the selected place |
+| **4 / 6** | Jump through the list |
+
+- Nearest first needs GPS.
+- `Tone not listed` means the list has no tone. Use the [tone finder](#tone-finder).
+- **Transmit is already on** when you save a repeater. The last screen shows it in red, and **1** turns it off.
+- You need a ham licence to transmit on these repeaters.
+
+### Tone finder
+
+![Tone finder](docs/img/tone.png)
+
+In the menu under **Radio**. Many radios send an inaudible tone, CTCSS or DCS, and stay silent for anyone without it. Go to the channel, open the app and wait until someone talks. The tone shows after it was measured the same three times in a row.
+
+**OK** uses that tone when you transmit, **5** starts again. On a repeater, **#** listens to the input. That is where you hear the tone people send to open it, but you have to be close to them.
+
+Some DCS codes have two names for the same signal, such as 023 inverted and 047 normal. The app shows one of them.
+
+### What's active
+
+| ![Choose a group](docs/img/active_pick.png) | ![What was heard](docs/img/active.png) |
+|:---:|:---:|
+| **Choose a group** | **What was heard** |
+
+In the menu under **Scan & find**. The radio runs through a group of the frequency book, or the repeaters near you, and lists what it hears and how often. You don't have to save channels first. It needs the frequency book.
+
+**0** skips a channel, **5** turns the sound off for a faster round. It stays on a signal for up to 5 seconds. An empty list only means nobody was transmitting while it listened.
+
+### Frequency book
+
+![Frequency book](docs/img/book.png)
+
+**OK**, **2**, **0**. Known channels per region: distress, ships, walkie-talkies, CB, ham, aircraft, weather radio and the space station. The colour tells you what is allowed: green needs no licence but does need an approved radio, yellow needs a licence, red is for emergencies only and grey is listen only.
+
+### Survival guide
+
+| ![Topics](docs/img/guide_list.png) | ![A page](docs/img/guide.png) | ![Search](docs/img/guide_search.png) |
+|:---:|:---:|:---:|
+| **Topics** | **A page** | **Search** |
+
+**OK**, **4**, **4**. 70 topics on first aid, water, shelter, fire, finding your way, signals and dangers. **0** searches for a word.
+
+**It is a memory aid.** It doesn't replace a first aid course, and no doctor has reviewed it. If you can reach emergency services, call them first.
+
+### Spots and route
+
+![Spots and route](docs/img/spots.png)
+
+**OK**, **3**, **2**. Save places by name, see the direction and distance to them, record your walk and follow it back. Needs GPS and works worldwide. **OK** opens this menu. Spots and routes stay after power-off.
+
 ## P2000
 
 ![P2000 messages](docs/img/p2000.png)
@@ -347,7 +422,7 @@ Press **\*** in the scope, range scan, the signal log or the nearby catcher.
 3. **Name:** up to 12 characters, typed like on an old phone. **\*** switches between capitals and small letters, **#** deletes. Leave it empty to use the frequency as the name.
 4. **Check:** **1** allows transmitting on this channel, **2** switches between wide and narrow. **OK** saves.
 
-Transmit is off unless you turn it on, and can't be turned on for frequencies where it is [blocked](README.md#limits). A CTCSS or DCS tone isn't saved, so set that yourself if the channel needs one.
+Transmit is off unless you turn it on, except for a repeater from the [repeater book](#repeater-book). It can't be turned on for frequencies where it is [blocked](README.md#limits). A tone is only saved from the repeater book and the tone finder. Otherwise set it yourself if the channel needs one.
 
 ## Back to base
 
@@ -422,6 +497,21 @@ The radio chooses AM by itself:
 
 On strong AM signals the radio turns its gain down, so the sound shouldn't distort, and back up when the signal fades. You can't transmit on aircraft frequencies.
 
+## Channels in the toolkit
+
+![Channels](docs/img/toolkit_channels.png)
+
+Open the [toolkit](https://dekiller82.github.io/baofeng-uv25-plus-custom-firmware/), choose **Channels** and read the radio. It is switched on normally. Nothing changes on the radio until you press **Write to radio**.
+
+- **Paste from anywhere:** copy rows or columns in Excel, Google Sheets or another CSV, click the cell where they should start and press Ctrl+V. **Paste or import a table** lets you choose what each column means.
+- **Transmit** takes `Off`, `Same`, a shift such as `-0.6`, or a frequency.
+- **Tone sent** opens a repeater. **Tone needed** keeps your speaker silent until that tone comes in, so leave it empty when in doubt.
+- **Writing** first downloads a backup. Then it writes only what changed and reads it back to check.
+- **CHIRP still works.** The toolkit opens and saves CHIRP CSV files. Writing with CHIRP erases your Back to base position, so set it again afterwards. The toolkit keeps it.
+- Radio settings are not in the toolkit. Change them on the radio.
+
+This is new in 1.5 and only tested in an emulator so far, so keep your backup.
+
 ## Problems
 
 | Problem | Try this |
@@ -429,6 +519,7 @@ On strong AM signals the radio turns its gain down, so the sound shouldn't disto
 | No sound | Unplug the programming cable |
 | Screen is black but the radio works | Hold **9**: dark mode is on |
 | A channel is never scanned | Hold **0**, and check that scanning is on for that channel |
+| An extra app says `Not loaded` | [Load it](#extra-apps) with the toolkit |
 | Patcher says the file is wrong | Use the original V0.23 file, not an older or already patched one |
 | P2000 shows no messages | Set both filters to all and wait a few minutes. Then check the [reception page](#p2000-reception) |
 | The keys do nothing | Hold **\*** to unlock them, and unplug the programming cable |

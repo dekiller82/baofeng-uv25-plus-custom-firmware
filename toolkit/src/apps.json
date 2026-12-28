@@ -1,0 +1,83 @@
+[
+ {
+  "key": "guide",
+  "name": "Survival guide",
+  "sub": "First aid, water, fire, signals",
+  "id": 36,
+  "app": "guide.app",
+  "data": "guide.bin",
+  "text": "First aid, water, shelter, fire, finding your way, signals, dangers. 70 topics with word search.",
+  "on": true
+ },
+ {
+  "key": "book",
+  "name": "Frequency book",
+  "sub": "Known channels per region",
+  "id": 37,
+  "app": "book.app",
+  "data": "book.bin",
+  "text": "Ship, walkie-talkie, CB, ham, aircraft and rescue channels per region. Pick one to tune to it or save it.",
+  "on": true
+ },
+ {
+  "key": "spots",
+  "name": "Spots and route",
+  "sub": "Save places, walk a route back",
+  "id": 34,
+  "app": "view.app",
+  "data": null,
+  "text": "Save places by name, see direction and distance, record your walk and follow it back. Works worldwide.",
+  "on": true,
+  "more": [
+   [
+    1620992,
+    "trk.app"
+   ],
+   [
+    1626112,
+    "spots.app"
+   ],
+   [
+    1638400,
+    "draw.app"
+   ]
+  ]
+ },
+ {
+  "key": "rep",
+  "name": "Repeater book",
+  "sub": "NL, BE, LU, DE. Nearest first",
+  "id": 39,
+  "app": "rep.app",
+  "data": "rep.bin",
+  "text": "The nearest repeaters in the Netherlands, Belgium, Luxembourg and Germany. Sets frequency, shift and tone for you.",
+  "on": true
+ },
+ {
+  "key": "tone",
+  "name": "Tone finder",
+  "sub": "Reads the CTCSS or DCS tone",
+  "id": 40,
+  "app": "tone.app",
+  "data": null,
+  "text": "Shows which CTCSS or DCS tone someone uses, so you can answer them or open a repeater.",
+  "on": true
+ },
+ {
+  "key": "act",
+  "name": "What's active",
+  "sub": "Hears who is on the air here",
+  "id": 41,
+  "app": "act.app",
+  "data": null,
+  "text": "Listens to every known channel of a kind, or to the repeaters near you, and lists the ones in use.",
+  "on": true,
+  "needs": "book",
+  "more": [
+   [
+    1618944,
+    "act2.app"
+   ]
+  ]
+ }
+]

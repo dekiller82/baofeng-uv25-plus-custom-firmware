@@ -189,6 +189,7 @@ void tick(void){
   u32 a=S->app,rx; S->t++;
   if(a) H16(0x20000630)=100;      /* no automatic key lock inside an app */
   if(S->mt){ if(F1||a) S->mt=0; else { if(S->mt==200) ov(21,(u32)S->msg); if(!--S->mt) as_RD(); } }
+  if(!(S->t&1023)) ov(22,0);
   agc();
   /* p1: the beacon app transmits by itself, the normal transmit routine keeps running */
   if(a==4){ if(S->p1||(!F0&&!F1)){ ov(1,0); if(!F0) return; } else { quit(); a=0; } }
@@ -232,13 +233,14 @@ SEC u32 ent(u32 c){
   return 1;
 }
 /* frequency from an app: broadcast goes to the FM radio, the rest to the VFO; back to the main screen */
-extern void fw_main(void),fw_fm(void);
+extern void fw_main(void),fw_fm(void),fw_parse(void);
 u32 go(u32 f){
   if(f-8750000<2050000){ H16(0x200001c2)=f/10000; quit(); fw_fm(); return 1; }
   if(!fw_band(f)){ fw_beep(7); return 1; }
   fw_main();      /* dual watch may still be on the other slot: 67d is then the state of that slot */
   if(B8(0x2000067d)) fw_mode();
-  fw_put32(f,(void*)0x2000060d); fw_vfo1(); fw_vfo2(); quit(); fw_beep(4); return 1;
+  *(u32*)0x200006e0=0; B8(0x200006e6)&=31; B8(0x2000068a)=0;      /* tone and shift of a repeater don't belong to another frequency */
+  fw_put32(f,(void*)0x2000060d); fw_vfo1(); fw_vfo2(); fw_parse(); fw_vfo1(); quit(); fw_beep(4); return 1;
 }
 extern void fw_scoff(void);
 /* returns 1 when the key was handled */

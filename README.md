@@ -2,18 +2,22 @@
 
 # Baofeng UV-25 Plus custom firmware
 
-**Turns the Baofeng UV-25 Plus into a standalone go-bag radio: one menu for everything, fast scanning, a spectrum scope, an SOS beacon, P2000 messages, and a way back to base.**
+**Turns the Baofeng UV-25 Plus into a standalone go-bag radio: one menu for everything, fast scanning, a spectrum scope, a repeater book, a survival guide, an SOS beacon, and a way back to base.**
+
+Install it, load apps and edit your channels from one web page.
 
 ![Radio](https://img.shields.io/badge/radio-Baofeng%20UV--25%20Plus-0a5c80)
-![Version](https://img.shields.io/badge/version-1.4-00a8b5)
+![Version](https://img.shields.io/badge/version-1.5-00a8b5)
 ![Based on](https://img.shields.io/badge/based%20on-stock%20V0.23-555)
 ![Status](https://img.shields.io/badge/status-experimental-d9822b)
 
-![Main screen, menu, P2000, scope, SOS beacon, back to base, and night and daylight colours](docs/img/hero.png)
+![Main screen, menu, What's active, repeater book, survival guide, scope, P2000 and back to base](docs/img/hero.png)
 
-**[Download the flasher](https://github.com/dekiller82/baofeng-uv25-plus-custom-firmware/releases/latest/download/UV-25-Plus-flasher.html)**
+### [Open the toolkit](https://dekiller82.github.io/baofeng-uv25-plus-custom-firmware/)
 
-[Install](#install) · [Manual](MANUAL.md) · [Changelog](CHANGELOG.md) · [All changes](#all-changes-from-stock) · [What was deleted](#what-was-deleted) · [Status](#status)
+Chrome or Edge on Windows, macOS or Linux. [Download it](https://github.com/dekiller82/baofeng-uv25-plus-custom-firmware/releases/latest/download/UV-25-Plus-flasher.html) to use it without internet.
+
+[Toolkit](#the-toolkit) · [Extra apps](#extra-apps) · [Install](#install) · [Manual](MANUAL.md) · [Changelog](CHANGELOG.md) · [All changes](#all-changes-from-stock) · [What was deleted](#what-was-deleted) · [Status](#status)
 
 </div>
 
@@ -39,9 +43,31 @@
 | **Heard signals** | – | Log of about 1000, kept after power-off |
 | **Call for help** | Alarm | SOS and your GPS position in Morse, which any FM radio can hear |
 | **P2000 pager messages (NL)** | – | Fire, ambulance and police messages as text, filtered by service and area |
+| **Repeaters** | – | The nearest of 348 in NL, BE, LU and DE, with shift and tone set for you |
+| **Who is on the air here** | – | Runs through hundreds of known channels and lists what it hears |
+| **Tone someone uses** | Search, on the current channel | App that measures it, then uses or saves it |
+| **First aid and survival** | – | 70 topics with word search |
 | **Typing a frequency** | All digits | `145*5` and **OK** |
 | **A key that is refused** | Beep | The screen says why |
-| **Flashing** | Windows program | Page in Chrome or Edge, on Windows, macOS and Linux |
+| **Flashing, apps and channels** | Windows programs | One page in Chrome or Edge, on Windows, macOS and Linux |
+
+### The toolkit
+
+**[dekiller82.github.io/baofeng-uv25-plus-custom-firmware](https://dekiller82.github.io/baofeng-uv25-plus-custom-firmware/)**
+
+![The toolkit](docs/img/toolkit.png)
+
+| | What you can do |
+|---|---|
+| **Firmware** | Install 1.5 step by step, go back to an older version, or flash your own file |
+| **Apps** | Choose which extra apps go on the radio |
+| **Channels** | Read, edit, back up and write 1000 channels. Paste rows or columns from Excel, Google Sheets or any CSV. Opens and saves CHIRP files |
+| **Manual** | How everything works |
+
+| ![Channels](docs/img/toolkit_channels.png)<br>**Channels** | ![Paste or import a table](docs/img/toolkit_import.png)<br>**Paste from any CSV** |
+|:---:|:---:|
+
+You can try everything without a radio. It all runs in your browser, nothing is uploaded.
 
 ### One menu for everything
 
@@ -49,14 +75,35 @@ Press **OK** (the green key). Every item shows what it does, whether it is on, a
 
 | | Menu | What's in it |
 |:---:|---|---|
-| **1** | Scan & find | Scan channels, scan speed, undo skips, range scan, spectrum scope, nearby catcher, full watch, signal log, frequency search, P2000 |
-| **2** | Radio | VFO / channels, switch A / B, transmit power, reverse, monitor, FM radio, sideband, Morse, DTMF dial |
-| **3** | Position | Back to base, sun compass, my position, signal finder |
-| **4** | Emergency | SOS beacon, SOS light, signal finder, back to base, alarm |
-| **5** | Screen | Colours, dark mode, signal meter, lock keys |
+| **1** | Scan & find | Scan channels, scan speed, undo skips, range scan, spectrum scope, nearby catcher, full watch, signal log, frequency search, P2000, what's active |
+| **2** | Radio | VFO / channels, switch A / B, transmit power, reverse, monitor, FM radio, sideband, Morse, DTMF dial, frequency book, repeater book, tone finder |
+| **3** | Position | Back to base, spots and route, sun compass, my position, signal finder |
+| **4** | Emergency | SOS beacon, SOS light, signal finder, survival guide, alarm |
+| **5** | Screen | Colours, dark mode, signal meter, lock keys, extra apps |
 | **6** | Settings | The stock settings menu, including zones |
 
-### Apps
+### Extra apps
+
+New in 1.5. You load these with the [toolkit](https://dekiller82.github.io/baofeng-uv25-plus-custom-firmware/), with the radio switched on normally. Choose the ones you want. **They only work on version 1.5 of this firmware.**
+
+| | | |
+|:---:|:---:|:---:|
+| ![Repeater book](docs/img/repeaters.png)<br>**Repeater book** | ![What's active](docs/img/active.png)<br>**What's active** | ![Tone finder](docs/img/tone.png)<br>**Tone finder** |
+| ![Survival guide](docs/img/guide.png)<br>**Survival guide** | ![Frequency book](docs/img/book.png)<br>**Frequency book** | ![Spots and route](docs/img/spots.png)<br>**Spots and route** |
+
+| App | What it does |
+|---|---|
+| **Repeater book** | The nearest repeaters in the Netherlands, Belgium, Luxembourg and Germany. Sets frequency, shift and tone |
+| **What's active** | Runs through a group of known channels, or the repeaters near you, and lists who is on the air |
+| **Tone finder** | Shows which CTCSS or DCS tone someone uses, so you can answer |
+| **Survival guide** | First aid, water, shelter, fire, finding your way, signals and dangers |
+| **Frequency book** | Distress, ship, walkie-talkie, CB, ham, aircraft and weather channels per region |
+| **Spots and route** | Save places by name, record your walk and follow it back |
+
+> [!NOTE]
+> The survival guide is a memory aid. No doctor has reviewed it, and it doesn't replace a first aid course.
+
+### Built-in apps
 
 They are all in the menu. Holding the **red key** shows these nine as tiles. P2000 and the SOS beacon are only in the menu.
 
@@ -102,7 +149,7 @@ You don't need these, but they are faster. Hold the key on the main screen.
 | ![Morse decoder](docs/img/morse.png)<br>**Morse decoder** | ![Sideband](docs/img/sideband.png)<br>**Sideband** | ![Nearby catcher](docs/img/catcher.png)<br>**Nearby catcher** |
 | ![Settings](docs/img/settings.png)<br>**Settings** | ![SOS light](docs/img/sos.png)<br>**SOS light** | ![P2000 reception](docs/img/p2000_info.png)<br>**P2000 reception** |
 
-*Made by running firmware 1.4 in an emulator with example channels and signals.*
+*Made by running the firmware in an emulator with example channels and signals.*
 
 ## All changes from stock
 
@@ -177,6 +224,8 @@ Everything that is different from Baofeng's V0.23. What changed since 1.0 is in 
 - **SOS light** (hold **5**): screen and LED flash SOS in Morse. Nothing is transmitted.
 - **Back to base** (hold **7**): saves a GPS spot, then shows an arrow, the distance and which way to turn while you walk. Survives power-off.
 
+- **Extra apps:** repeater book, tone finder, what's active, frequency book, survival guide, and spots and route. Loaded over the cable, see [above](#extra-apps).
+
 ### Zones
 
 - A and B can each use their own zone. In stock they share one.
@@ -202,13 +251,14 @@ The firmware memory is full, so some things had to go.
 **Gone from earlier versions of this firmware**
 
 - **The last heard list**, replaced by the signal log.
-- **GPS quick messages and the old SOS beacon.** They only worked if the other radio ran this firmware too. The new beacon in 1.4 is Morse that you can hear on any FM radio.
+- **GPS quick messages and the old SOS beacon.** They only worked if the other radio ran this firmware too. The beacon since 1.4 is Morse that you can hear on any FM radio.
 
 ## Limits
 
 - **Transmit is blocked on aircraft frequencies (108–136 MHz) and 300–400 MHz.** That is on purpose. There is no switch for it.
 - **Transmit range:** 136–174, 220–225 and 400–480 MHz in every region setting. The factory region goes to 260 instead of 225.
 - **Receive outside about 108–620 MHz will be poor**, because the antenna and filters are not made for it. The radio chip probably receives nothing between 660 and 840 MHz.
+- **Repeater list:** 64 Dutch, 43 Belgian, 4 Luxembourg and 237 German repeaters. Repeaters change, and the German list has gaps.
 - **No digital voice.** DMR, C2000 and similar cannot be decoded.
 - **P2000 only works in the Netherlands**, and only while its screen is open. In a weak spot you miss messages or parts of them. Don't rely on it for warnings.
 - **The SOS beacon needs someone to listen** on your channel who recognises Morse. It doesn't alert emergency services.
@@ -222,13 +272,14 @@ The firmware memory is full, so some things had to go.
 
 You need a **Baofeng UV-25 Plus on firmware V0.23**, a programming cable, and Chrome or Edge on Windows, macOS or Linux.
 
-1. **Back up your channels** with CHIRP or the Baofeng software, and charge the battery.
-2. **Download [`UV-25-Plus-flasher.html`](https://github.com/dekiller82/baofeng-uv25-plus-custom-firmware/releases/latest/download/UV-25-Plus-flasher.html)** and open it in Chrome or Edge. The firmware is inside.
-3. **Follow the steps on the page.** Version 1.4 has two parts and the page guides you through both.
+1. **Back up your channels** with CHIRP, the Baofeng software or the toolkit, and charge the battery.
+2. **Open the [toolkit](https://dekiller82.github.io/baofeng-uv25-plus-custom-firmware/)** in Chrome or Edge and choose **Firmware**. For use without internet, [download it](https://github.com/dekiller82/baofeng-uv25-plus-custom-firmware/releases/latest/download/UV-25-Plus-flasher.html) as one file.
+3. **Follow the steps on the page.** Version 1.5 has two parts and you always need both, also when you update.
+4. **Load the extra apps** at the end, with the radio switched on normally.
 
 For flash mode, hold the **two small buttons below PTT** while you switch the radio on. The bar above the speaker turns green and the screen stays black:
 
-<p align="center"><img src="docs/img/flash_mode.jpg" alt="UV-25 Plus in flash mode" height="420"> <img src="docs/img/flasher.png" alt="The flasher" height="420"></p>
+<p align="center"><img src="docs/img/flash_mode.jpg" alt="UV-25 Plus in flash mode" height="420"> <img src="docs/img/flasher.png" alt="The toolkit while flashing" height="420"></p>
 
 Everything else, including problems and going back to stock, is in **[FLASHING.md](FLASHING.md)**.
 
@@ -244,6 +295,8 @@ python tools/patch.py UV25Pro_NRF_401+_V0.23_250522.kdhx
 | File | SHA-256 |
 |---|---|
 | Original V0.23 | `ff199d6b56ac4833d01925de20f897fa5f58f558c510088adf5f1e293f0e95a5` |
+| 1.5 part 1, installer | `4a9277a57bf148a18900d4dd245ed774232f9bdd8cd58984792b86b974753a43` |
+| 1.5 part 2, firmware | `50beef47b17bfdb9eb649e614aa0aa400491a4866d32f29bca350306d1899578` |
 | 1.4 part 1, installer | `fd5f286c5912af3d20bb6e99c14b064ccef2927092502488530927d40e8a658e` |
 | 1.4 part 2, firmware | `2009ece33fa7e5668a5b6038e0dbad202bcf692195950ede8529f460b18d0bb2` |
 | 1.3 part 1, installer | `fd121274aabc8fe8401b38350f516b702b725e650d32bc85c47b4811afbc33c5` |
@@ -268,12 +321,16 @@ python tools/patch.py UV25Pro_NRF_401+_V0.23_250522.kdhx
 | 1.4: new scope, typing in VFO | ✅ Test build | ✅ |
 | 1.4: P2000 receives messages | ✅ Test build, some still missing or incomplete | ✅ |
 | 1.4: SOS beacon, new back to base screen, mixed-band scan speed | Not confirmed | ✅ |
+| 1.5: better P2000 reception | ✅ Test build: 283 of 354 frames, 94 of 193 on 1.4 | ✅ |
+| 1.5: loading apps over the cable | ✅ Test build | ✅ |
+| 1.5: the six extra apps | Not confirmed | ✅ |
+| 1.5: reading and writing channels with the toolkit | Not confirmed | ✅ |
 | Dark mode with sound (fixed after 1.0) | Not confirmed | ✅ |
 | Signal finder, full watch, Morse decoder, signal log | Not confirmed | ✅ |
 | Sideband | Not confirmed | Controls only |
 | Nearby catcher, airband gain, 18–999 MHz | Not confirmed | ✅ |
 
-*First try* means the test build of 1.3 ran on a real UV-25 Plus without problems, but not every function was checked in detail. *Test build* means a build shortly before 1.4 was used on a real radio. The final 1.4 files were only tested in the emulator.
+*First try* means the test build of 1.3 ran on a real UV-25 Plus without problems, but not every function was checked in detail. *Test build* means a build shortly before that release was used on a real radio. The P2000 numbers are one measurement each, not a side-by-side test. The final 1.4 and 1.5 files were only tested in the emulator.
 
 Tried it on your radio? Open an issue and say what works and what doesn't.
 
@@ -298,12 +355,15 @@ You also need `arm-none-eabi-gcc`. If it is not on your PATH, set `ARM_GCC` to i
 | `src/stage3_ui.py` | Scan, zones, dark mode, and fitting in the C code. Gives part 2 |
 | `src/stage4_apps.py`, `src/stage5_installer.py`, `src/packer.py` | Build the apps, compress them and put them in the installer. Gives part 1 |
 | `src/kdhx.py` | Reads and writes the `.kdhx` format |
-| `flasher/` | Source and tests of the flasher |
+| `src/extra/`, `src/extra_data.py`, `src/extra_apps.py` | The extra apps with the survival guide, frequency book and repeater list |
+| `toolkit/` | Source and tests of the toolkit. `python toolkit/build.py <original .kdhx>` makes `docs/index.html`, which is the web page |
 
 ## Good to know
 
 - **The law:** you are responsible for what you transmit. Most of these frequencies need a licence, and modified firmware can void the radio's approval, for example for PMR446.
 - **Channels for the Netherlands:** see [SHTF-Chirp-NL](https://github.com/dekiller82/SHTF-Chirp-NL).
 - **Thanks** to [armel/uv-k1-k5v3-firmware-custom](https://github.com/armel/uv-k1-k5v3-firmware-custom) and [egzumer/uv-k5-firmware-custom](https://github.com/egzumer/uv-k5-firmware-custom) for ideas about fast scanning and the apps.
+- **Repeaters:** Dutch list from [elinek.nl](https://www.elinek.nl), 14 February 2026. Belgium, Luxembourg and Germany from the [DARC](https://www.darc.de) repeater list, December 2026. Some Dutch locations from [Wikipedia](https://nl.wikipedia.org) (CC BY-SA).
+- **Survival guide:** written for this radio, using the Resuscitation Council UK 2025 guidelines, NHS advice and public emergency guidance.
 - **Fonts:** Liberation Sans, under the [SIL Open Font License](src/fonts/LICENSE.txt).
 - This is a hobby project. It is not made or supported by Baofeng.

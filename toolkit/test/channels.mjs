@@ -1,0 +1,28 @@
+// Channel records, CSV, pasted tables and writing to the practice radio. Usage: node toolkit/test/channels.mjs
+import fs from 'fs'; import assert from 'assert'; import { fileURLToPath } from 'url'; process.chdir(fileURLToPath(new URL('..', import.meta.url)));
+const T = JSON.parse(fs.readFileSync('src/tones.json')), src = `const DCS=${JSON.stringify(T.dcs)},CTCSS=${JSON.stringify(T.ct)};` + ['core', 'apps', 'ch'].map(f => fs.readFileSync(`src/${f}.js`, 'utf8')).join('\n');
+const M = new Function(src + ';return{CH,CHSEC,readRadio,writeRadio,getCh,setCh,toCsv,fromCsv,parseTone,toneTxt,parseTx,txTxt,parseMhz,mhz,lists,PracticeRadio,splitTable,guess,applyTable,anyFreq,anyTone,toText,zoneName,setZone,mix,DCS,CTCSS}')();
+export { M, src };
+let R = 7; const rnd = n => (R = (R * 1103515245 + 12345) & 0x7fffffff) % n;
+const rc = () => { const rx = 1800000 + rnd(80000000), k = rnd(4); return { rx, tx: k === 0 ? null : k === 1 ? rx : k === 2 ? rx + rnd(900000) - 450000 : 1800000 + rnd(80000000), rt: rnd(2) ? 0 : rnd(2) ? M.CTCSS[rnd(M.CTCSS.length)] : 1 + rnd(210), tt: rnd(2) ? 0 : rnd(2) ? M.CTCSS[rnd(M.CTCSS.length)] : 1 + rnd(210), power: rnd(3), wide: rnd(2), scan: rnd(2), name: 'N"a,m ' + rnd(9999) }; };
+{
+  assert.equal(M.DCS.length, 105); for (let t = 1; t <= 210; t++) assert.equal(M.parseTone(M.toneTxt(t)), t); for (const t of M.CTCSS) if (t >= 600) assert.equal(M.parseTone(M.toneTxt(t)), t);
+  assert.equal(M.parseTone('88.6'), null); assert.equal(M.parseTone('D999'), null); assert.equal(M.parseTx('-0.6', 14557500), 14497500); assert.equal(M.parseTx('', 1), null); assert.equal(M.parseTx('x', 1), undefined); assert.equal(M.parseMhz('446,00625'), 44600625); assert.equal(M.mhz(44600625), '446.00625'); assert.equal(M.mhz(14550000), '145.500');
+  const mem = new Uint8Array(0x8000).fill(255), W = []; for (let i = 0; i < 1000; i++) { const c = rnd(5) ? rc() : null; W.push(c); M.setCh(mem, i, c); assert.deepEqual(M.getCh(mem, i), c); }
+  for (const c of W) if (c) { const t = M.parseTx(M.txTxt(c), c.rx); assert.equal(t, c.tx); }
+  const { list, bad } = M.fromCsv(M.toCsv(mem)); assert.deepEqual(bad, []); const m2 = new Uint8Array(0x8000).fill(255); for (const [i, c] of list) M.setCh(m2, i, c); for (let i = 0; i < 1000; i++) { const w = W[i] && { ...W[i] }; if (w && w.rx >= 10800000 && w.rx < 13700000) w.wide = 1; assert.deepEqual(M.getCh(m2, i), w, 'csv ' + i); }
+  const L = M.lists(new Uint8Array(fs.readFileSync('apps/book.bin')), new Uint8Array(fs.readFileSync('apps/rep.bin'))); console.log(L.map(g => g.name + ' ' + g.items.length).join(', ')); const u = L.find(g => g.name.endsWith('Netherlands')).items.find(x => x.name === 'PI3UTR'); assert.deepEqual(u, { name: 'PI3UTR', place: 'IJsselstein', rx: 14557500, shift: -60000, tt: 770 });
+  // pasting tables
+  for (const [t, f] of [['145,350', 14535000], ['145.350 MHz', 14535000], ['145350', 14535000], ['145350000', 14535000], ['145.350.000', 14535000], ['446.00625', 44600625], ['446.006.25', 44600625], ['27', 2700000], ['abc', null], ['12', null], ['1450.0', null]]) assert.equal(M.anyFreq(t), f, t);
+  for (const [t, f] of [['88.5 Hz', 885], ['88,5', 885], ['CTCSS 88.5', 885], ['100', 1000], ['D023N', 1], ['023', 1], ['DCS 023 I', 106], ['', 0], ['none', 0], ['-', 0], ['88.6', null], ['999', null]]) assert.equal(M.anyTone(t), f, t);
+  const G = (t, head, map) => { const R_ = M.splitTable(t), q = M.guess(R_); assert.deepEqual([q.head, q.map], [head, map], t); return R_; };
+  G('Name;Frequentie;Shift;CTCSS\nA;145,350;-0,6;88,5', true, ['name', 'rx', 'off', 'tt']); G('1\tA\t145.350\t-0.6\t88.5\n2\tB\t145.375\t+0.6\t77', false, ['', 'name', 'rx', 'tx', 'tt']); G('A,145.350,145.350,High,FM\nB,146.350,146.350,Low,NFM', false, ['name', 'rx', 'tx', 'power', 'wide']); G('Tx,Rx,Callsign\n1,2,3', true, ['tx', 'rx', 'name']); G('145,350\n145,375', false, ['rx']);
+  { const m3 = new Uint8Array(0x8000).fill(255), { done, bad } = M.applyTable(m3, M.splitTable('145.6\t-\t0.6\n145.7\t\t0.6\n145.8\t\t0\n145.9\toff\t0\n438.7\tsplit\t431.1'), ['rx', 'dup', 'off'], 0); assert.deepEqual(done.map(i => M.getCh(m3, i).tx), [14500000, null, 14580000, null, 43110000]); assert.equal(bad.length, 1); }
+  { const L_ = W.map((c, i) => c ? i : -1).filter(i => i >= 0), m4 = new Uint8Array(0x8000).fill(255), t = M.toText(mem, [...Array(1000).keys()]), { bad } = M.applyTable(m4, M.splitTable(t), ['name', 'rx', 'tx', 'tt', 'rt', 'power', 'wide', 'scan'], 0); assert.deepEqual(bad, []); for (const i of L_) assert.deepEqual(M.getCh(m4, i), M.getCh(mem, i), 'paste ' + i); }
+  // writing to the practice radio: lost answer, damaged byte, wrong radio, merging
+  for (const o of [{}, { drop: 0 }, { drop: 70 }, { flip: 3 }, { flip: 100 }]) {
+    const p = new M.PracticeRadio(o), f0 = p.fl.slice(), im = await M.readRadio(p), w = { mem: im.mem.slice(), names: im.names.slice() }; M.setCh(w.mem, 5, rc()); M.setCh(w.mem, 900, rc()); M.setCh(w.mem, 0, null); M.setZone(w.names, 4, 'Test'); M.setCh(p.fl, 50, rc()); const buiten = p.fl.slice(1600, 1632);
+    let kept = null; const r = await M.writeRadio(p, w, im, { keep: x => kept = x }); assert.equal(r.n, 4); assert(kept); const n = await M.readRadio(p); w.mem.set(buiten, 1600); assert.deepEqual(n.mem, w.mem); assert.deepEqual(n.names, w.names); assert.deepEqual(p.fl.slice(0x8000, 0xa000), f0.slice(0x8000, 0xa000)); assert(p.log.every(a => a < 0x1000 || a >= 0x7000 && a < 0x8000 || a >= 0xa000), 'other blocks'); p.log.length = 0; await M.writeRadio(p, w, im); assert.equal(p.log.length, 0);
+  }
+  await assert.rejects(M.readRadio(new M.PracticeRadio({ model: 'BF-F8HP' })), /not a UV-25/); console.log('ok   channels, CSV and tables');
+}

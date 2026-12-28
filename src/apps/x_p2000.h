@@ -27,7 +27,7 @@ typedef struct{u32 fiw,wt,no,ex; u16 s43,s3f,s2b,la,s73;} Vs;      /* outside th
 typedef struct{u16 tx,sy,cl,bad;} Sc;      /* reception page: transmissions, chip locks, frames with a clean first block, messages with a gap */
 #define sc ((Sc*)0x20005400)
 #define sr (*(u32*)0x20004d90)
-static u16 np,rc,st_,fc,at; static u8 nf,fl0,ao,fn,bud,ra,vt,inv,bf,bz,ds,fs_,ar,hd2,nm,vw,dl,dm,dp,bp,cy,fr,on_;
+static u16 np,rc,st_,fc,at,lr; static u8 pd; static u8 nf,fl0,ao,fn,bud,ra,vt,inv,bf,bz,ds,fs_,ar,hd2,nm,vw,dl,dm,dp,bp,cy,fr,on_;
 /* 3F: only bit 12. With bit 13 the stock GPS receiver (0800970c, GPS on) empties the same FIFO.
    preamble (59 bits 7:4) 0 = 1 byte: a frame starts with only 4 bytes of 0101, and 2 of those are the sync word.
    The network only transmits when there is something to send, without a fixed rhythm (heard 2026-12-26): so misses are counted from the signal strength, not from the frame numbers */
@@ -35,7 +35,7 @@ SEC void arm(void){
   static const u8 R[]={0x59,0x58,0x70,0x72,0x5a,0x5b,0x5c,0x5d,0x5e,0x3f,0x59,0x59,0x43,0x73};
   static const u16 V[]={0,0,0xe0,0x4087,0x5555,0x5555,0x5625,0xffe0,0x204,0x1000,0x4000,0x1000}; u32 i;
   for(i=0;i<14;i++) fw_wr(R[i],i==1?0x3c1:i==12?0x3628:i==13?s73|16:V[i]);
-  np=~0; rc=st_=ra=fc=0;
+  np=~0; rc=st_=ra=fc=lr=0;
 }
 SEC u32 bits(u32 x){ u32 n=0; for(;x;x&=x-1) n++; return n; }
 /* BCH(31,21): repair 1 or (two) 2 wrong bits; with 2, or in a bad block, the parity must match too; returns the 21 data bits or BADW */
@@ -155,20 +155,26 @@ SEC void air(void){
 }
 SEC void ptick(void){
   u32 k;
-  /* after every beep the stock code sets 70=0 and restarts the receiver: beep while idle, then start again */
-  if(bf&&np==0xffff){ bf=0; fw_beep(4); }
+  /* after each beep the stock code sets 70=0 and restarts the receiver: beep while it draws anyway, then start again */
+  if(bf&&bud){ bf=0; fw_beep(4); }
   if(B8(0x200001a8)) bz=1; else if(bz){ bz=0; arm(); }
   wt++;
   at++; if(!bud&&!bz&&!(wt&3)) air();
-  if(ds&&!ao&&!bud&&!rc&&wt>300) bud=1;      /* nothing on air: the counter may be updated */
+  if((ds||pd)&&!ao&&!bud&&!rc&&wt>300) bud=pd?12:1,pd=0;      /* nothing on air: the counter may be updated */
   /* drawing takes 25 to 40 ms, which overflows the FIFO: only when idle after a frame, then start again */
   if(bud){ if(ds){ ds=0; stat(); } else if(dl<9) line(); else bud=1; if(!--bud) arm(); return; }
   for(k=0;k<4&&fw_rd(0x0c)&1;k++){ if(!rc) sc->sy++; st_=0; grab(); }
-  if(ra&&np==0xffff){ bud=ra; ra=0; ds=1; if(vt) dl=0; return; }
+  /* keep listening while the transmitter is on: the next frame follows at once and a restart costs one. Draw when the air is free,
+     or when the packet of the chip (1024 words, a frame is 188) can't hold another whole frame and this frame leaves room */
+  if(ra&&np==0xffff){
+    lr=rc; pd=ds=1; if(vt) dl=0;
+    if(rc+ra*5>820){      /* count the rest of this frame: 16 words per block */ if(ra>3){ bud=ra; pd=0; } else arm(); }
+    ra=0; return;
+  }
   if(rc){
     /* no flag any more: read once anyway; after that the chip's packet is used up and it starts again */
     if(++st_==6) grab();
-    if(st_>12||rc>(ao?250:40)&&np==0xffff) arm();      /* without a transmitter it was noise: be ready again at once, with the right bit phase */
+    if(st_>12||rc-lr>(ao?200:40)&&np==0xffff){ if(pd){ pd=0; bud=12; } else arm(); }      /* without a transmitter it was noise: be ready again at once, with the right bit phase */
   }
   else if(++fc>=1500) arm();
 }
@@ -185,7 +191,7 @@ SEC void set(u32 w){
 SEC void popen(void){
   fw_flash(0x176a00,(void*)X2A,1400);
   fs_=ar=bp=0; set(0);
-  title("P2000"); nm=vw=on_=0; no=wt=ex=ds=bf=bz=0; vt=ra=ao=nf=fn=0; fl0=255; la=0; bud=12; hd2=7; clr(sc,sizeof(Sc)); s73=fw_rd(0x73);  for(s3f=0;s3f<128;) grp[s3f++]=0; s3f=fw_rd(0x3f); s2b=fw_rd(0x2b);
+  title("P2000"); nm=vw=on_=pd=0; no=wt=ex=ds=bf=bz=0; vt=ra=ao=nf=fn=0; fl0=255; la=0; bud=12; hd2=7; clr(sc,sizeof(Sc)); s73=fw_rd(0x73);  for(s3f=0;s3f<128;) grp[s3f++]=0; s3f=fw_rd(0x3f); s2b=fw_rd(0x2b);
   rxset(16965000); s43=fw_rd(0x43); fw_wr(0x2b,s2b|0x700); arm(); redraw(); stat(); foot();
 }
 X2 void pclose(void){

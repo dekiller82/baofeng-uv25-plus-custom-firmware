@@ -1,0 +1,66 @@
+<h1>How it all works</h1>
+<p class="lead">Everything the radio and this page do, from the first flash to the last menu item.</p>
+<nav class="toc"><a href="#g-idea">The idea</a><a href="#g-install">Installing</a><a href="#g-menu">Menu</a><a href="#g-apps">Extra apps</a><a href="#g-chan">Channels</a><a href="#g-tx">Transmitting</a><a href="#g-power">Battery</a><a href="#g-trouble">Problems</a><a href="#g-src">Sources</a></nav>
+
+<h2 id="g-idea">The idea</h2>
+<p>The radio has two memories. The small one holds the firmware. The big one holds your channels, settings, log and apps.</p>
+<div class="tbl"><table><tr><th>What</th><th>Where it goes</th><th>How it gets there</th></tr>
+<tr><td><b>Part 1</b>, the app installer</td><td>Runs once and puts the built-in apps in the big memory</td><td>Flash mode, green light</td></tr>
+<tr><td><b>Part 2</b>, the firmware</td><td>Small memory</td><td>Flash mode, green light</td></tr>
+<tr><td><b>Extra apps</b></td><td>An empty part of the big memory</td><td>Radio on normally</td></tr>
+<tr><td><b>Channels</b></td><td>The channel part of the big memory</td><td>Radio on normally</td></tr></table></div>
+<p>Flashing never touches your channels, saved spots or routes. Loading apps doesn't either.</p>
+
+<h2 id="g-install">Installing</h2>
+<ol class="do"><li>Open <b>Channels</b>, read the radio and save a backup.</li><li>Open <b>Firmware</b> and flash part 1. The radio restarts, installs the built-in apps and says DONE.</li><li>Flash part 2. <b>Always do both parts</b>, also for an update. They belong together, and the radio won't open apps that come from another version.</li><li>Switch the radio off and on, plug the cable back in and load the extra apps.</li></ol>
+<p>Extra apps belong to one firmware version. After flashing another version, load them again. Until then the menu says "Not loaded".</p>
+
+<h2 id="g-menu">The menu</h2>
+<p>Press <b>OK</b> on the main screen. Use the number keys or the arrows, OK to open and red to go back. The bottom line explains the item you are on, and shows its shortcut.</p>
+<div class="tbl"><table><tr><th>Group</th><th>What's in it</th></tr>
+<tr><td><b>1 Scan &amp; find</b></td><td><b>Scan channels</b>, with <b>Scan speed</b> and <b>Undo skips</b>. <b>Range scan</b> searches a whole band. <b>Spectrum scope</b> draws the signals around you. <b>Nearby catcher</b> and <b>Frequency search</b> read the frequency of a radio close by. <b>Full watch</b> guards A, B and two extra channels. <b>Signal log</b> keeps what was heard. <b>P2000</b> shows Dutch pager messages. <b>What's active</b> is an extra app.</td></tr>
+<tr><td><b>2 Radio</b></td><td>VFO or channels, A or B, power, reverse, monitor, FM radio, sideband listening, Morse to text, DTMF dial. <b>Frequency book</b>, <b>Repeater book</b> and <b>Tone finder</b> are extra apps.</td></tr>
+<tr><td><b>3 Position</b></td><td><b>Back to base</b> points the way to one saved place. <b>Sun compass</b>, <b>My position</b> and <b>Signal finder</b>. <b>Spots and route</b> is an extra app.</td></tr>
+<tr><td><b>4 Emergency</b></td><td><b>SOS beacon</b> sends SOS and your position in Morse. <b>SOS light</b> flashes the screen. <b>Signal finder</b> also has beacon frequencies. <b>Survival guide</b> is an extra app. <b>Alarm</b> asks for a second OK first.</td></tr>
+<tr><td><b>5 Screen</b></td><td>Colours for night and daylight, dark mode, signal meter, key lock, and the list of extra apps.</td></tr>
+<tr><td><b>6 Settings</b></td><td>The factory settings.</td></tr></table></div>
+<p>Groups 1 and 2 have more than ten items. Scroll down for the ones without a number.</p>
+
+<h2 id="g-apps">The extra apps</h2>
+<div class="only"><h2>Only works on the custom firmware</h2><p>These apps need version 1.5, with both parts installed. They won't show up on the factory firmware or on any other version.</p></div>
+<h3>Repeater book</h3>
+<p><i>Radio, below Frequency book.</i> A repeater listens on one frequency and sends what it hears out again on another, from a high place. You need three things to use one: its frequency, the shift and usually a tone. This app sets all three.</p>
+<ul><li>With GPS on, the nearest ones come first, with distance and direction. Without GPS the list runs from A to Z.</li><li><b>5</b> switches between the two. <b>4</b> and <b>6</b> jump. <b>#</b> shows what is near the selected place.</li><li><b>OK</b> tunes the radio. <b>*</b> saves it as a channel, with shift and tone.</li><li>"Tone not listed" means the list has none. Use the tone finder.</li><li>If you pick a plain frequency from the frequency book afterwards, the shift and tone are cleared.</li></ul>
+<h3>Tone finder</h3>
+<p><i>Radio, last item.</i> Many people send an inaudible tone, called CTCSS or DCS. Radios set to that tone stay silent for everyone else. Go to the channel, open the app and wait until someone talks. After the tone has been measured the same three times in a row, it shows on the screen.</p>
+<ul><li><b>OK</b> uses that tone when you transmit. <b>*</b> saves a channel with it.</li><li>On a repeater, <b>#</b> listens to the input instead. That is where you hear which tone people send to open it. You have to be close enough to hear them directly.</li><li>Some DCS codes have two names for the same signal, such as 023 inverted and 047 normal. The app shows one of them.</li></ul>
+<h3>What's active</h3>
+<p><i>Scan &amp; find, last item.</i> Pick a group, such as ship channels, PMR446 or the repeaters near you. The radio runs through it and lists what it hears, with how often. You don't need to save any channels first. It needs the frequency book.</p>
+<ul><li>It stays on a signal for up to 5 seconds, then moves on, so one busy channel doesn't block the rest.</li><li><b>5</b> turns the sound off for a quicker survey. <b>0</b> skips a channel. <b>OK</b> tunes to the selected one and <b>*</b> saves it.</li><li>An empty list means nobody was transmitting while it listened. It doesn't prove that a repeater is dead.</li></ul>
+<h3>Frequency book</h3>
+<p><i>Radio, 0.</i> Known channels per region: distress, ships, walkie-talkies, CB, ham and aircraft. OK tunes, * saves.</p>
+<h3>Survival guide</h3>
+<p><i>Emergency, 4.</i> 70 topics on first aid, water, shelter, fire, finding your way and signals. <b>0</b> searches for a word.</p>
+<h3>Spots and route</h3>
+<p><i>Position, 2.</i> Save places by name, get direction and distance, record your walk and follow it back.</p>
+
+<h2 id="g-chan">Channels on this page</h2>
+<ul><li>There are 10 zones of 100 channels. Click a field to change it. Nothing reaches the radio until you press <b>Write to radio</b>.</li>
+<li><b>Paste from anywhere:</b> copy rows or columns in Excel, Google Sheets or another CSV, click the cell where they should start and press Ctrl+V. The columns go in the same order as the table here.</li><li>If the first row has column names, or if you use <b>Paste or import a table</b>, you choose what each column means. Without a column for transmit or shift, new channels only listen.</li><li>Tick channels and press Ctrl+C to copy them to Excel.</li>
+<li><b>Transmit</b> takes <code>Off</code>, <code>Same</code>, a shift such as <code>-0.6</code>, or a frequency.</li><li><b>Tones</b> are <code>88.5</code> for CTCSS or <code>D023N</code> for DCS. "Tone sent" opens a repeater. "Tone needed" keeps your speaker silent until that tone comes in, so leave it empty when in doubt.</li>
+<li>Writing first reads the radio and downloads a backup. Then it writes only the memory blocks that changed, and reads each one back to check it. Channels you didn't change here keep what is on the radio.</li><li>CHIRP keeps working. Open and save CHIRP CSV files here to move channels between the two.</li>
+<li>CHIRP rewrites a memory block that also holds the Back to base position, so set your base again after writing with CHIRP. This page keeps it.</li><li>The radio's settings are not on this page. Change them on the radio.</li></ul>
+
+<h2 id="g-tx">Transmitting</h2>
+<p>You need a ham licence for ham frequencies and repeaters. PMR446 needs no licence, but its rules ask for a 0.5 watt radio with a fixed antenna, which this isn't. Transmitting on aircraft frequencies and between 300 and 400 MHz is blocked.</p>
+<p>Try everything once with a second radio before you rely on it.</p>
+
+<h2 id="g-power">Battery</h2>
+<p>Low power, dark mode and GPS off save the most. Scanning and What's active keep the receiver on, so they use more than waiting on one channel.</p>
+
+<h2 id="g-trouble">Problems</h2>
+<ul><li><b>Buttons and sound don't work:</b> unplug the cable. The plug takes over the speaker and the keys.</li><li><b>The radio doesn't start:</b> flash mode is separate from the firmware and still works. Hold the two buttons below PTT, switch on and flash both parts again.</li><li><b>"Not loaded":</b> load the extra apps again.</li><li><b>"The data is damaged":</b> loading was interrupted. Load the apps again.</li><li><b>Writing channels stopped halfway:</b> try again, or open the backup that was downloaded and write that.</li></ul>
+
+<h2 id="g-src">Where the information comes from</h2>
+<p>Dutch repeaters: <a href="https://elinek.nl/repeaters-nederland/2-meter-repeaters-nederland/" rel="noopener" target="_blank">elinek.nl</a>, list of 14 February 2026. Belgium, Luxembourg and Germany: the <a href="https://relaislisten.darc.de/" rel="noopener" target="_blank">DARC repeater list</a>, December 2026. Some Dutch locations come from <a href="https://nl.wikipedia.org/wiki/Lijst_van_amateurrelaiszenders_in_Nederland" rel="noopener" target="_blank">Wikipedia</a> (CC BY-SA). Repeaters change, and the German list has gaps.</p>
+<p>The survival guide was written for this radio, using the Resuscitation Council UK 2025 first aid guidelines, NHS advice and public emergency guidance. It is a memory aid, not a first aid course, and no doctor has reviewed it.</p>

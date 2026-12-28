@@ -7,9 +7,9 @@ extern void cfg(u32 w),fw_enq(const u32*ev),status(void),batt(void);
 #define COLS 0xff
 typedef struct{char n[20],h[42]; u8 act,st;} It;      /* the texts are in flash behind the font, see menu_text.py */
 #define TXT 0x17c400
-static const u8 GS[6]={0,10,19,23,28,32};
+static const u8 GS[6]={0,11,23,28,33,38};
 SEC void row(It*q,u32 g,u32 i){ fw_flash(TXT+64*(GS[g]+i),q,64); }
-static const char M[6][2][24]={{"Scan & find","scan, scope, log"},{"Radio","VFO, power, FM"},{"Position","base, sun, GPS"},{"Emergency","SOS, finder, alarm"},{"Screen","colours, dark, lock"},{"Settings","zones and the rest"}};
+static const char M[6][2][24]={{"Scan & find","scan, scope, log"},{"Radio","VFO, power, FM"},{"Position","spots, base, sun"},{"Emergency","SOS, guide, alarm"},{"Screen","colours, extra apps"},{"Settings","zones and the rest"}};
 static const char N[9][12]={"Finder","Sideband","Range scan","Full watch","Morse","Signal log","Catcher","Sun","Colours"};
 static const char C[3][24]={"Normal","Night: red on black","Daylight: dark on white"};
 /* shortcut of an action */
@@ -37,7 +37,7 @@ SEC const char*state(u32 k){
 static u8 pg,sel,top_,arm;      /* pg 0 = menu, 1..5 = group, 6 = apps, 7 = colors */
 SEC u32 cnt(void){ return !pg?6:pg<6?GS[pg]-GS[pg-1]:pg==6?9:3; }
 SEC void item(u32 i){
-  u32 on=i==sel,x,y; char b[2]; b[0]=i>8?'0':'1'+i; b[1]=0; cb=on?SEL:CARD;
+  u32 on=i==sel,x,y; char b[2]; b[0]=i>9?' ':i>8?'0':'1'+i; b[1]=0; cb=on?SEL:CARD;
   if(!pg){ x=4+158*(i&1); y=54+62*(i>>1); round_(y,x,154,58,cb); T(y+5,x+8,b,1,ACC,320); T(y+5,x+26,M[i][0],1,WHT,x+153); T(y+36,x+8,M[i][1],0,on?WHT:SIL,x+153); }
   else if(pg==6){ x=4+105*(i%3); y=54+62*(i/3); round_(y,x,102,58,cb); T(y+5,x+8,b,1,ACC,320); T(y+36,x+8,N[i],0,WHT,x+101); }
   else if(pg==7){ cb=B8(THM)==i?SEL:CARD; round_(62+50*i,8,304,42,cb); T(71+50*i,18,b,1,ACC,320); T(71+50*i,46,C[i],1,WHT,310); }
@@ -57,12 +57,13 @@ SEC void item(u32 i){
 SEC void page(u32 p,u32 s){
   u32 i; pg=p; sel=s; arm=0; top_=s>4&&p&&p<6?s-4:0; if(p==7){ fw_area(0); i=S->app; S->app=0; status(); batt(); S->app=i; } fw_fill(50,0,320,190,0); cb=0;
   title(!p?"Menu":p<6?M[p-1][0]:p==6?"Apps":"Colours");
-  if(p&&p<6&&cnt()>5) fl(32,200,112,pg==1?"10 items, scroll":"9 items, scroll",0,SIL,0x0a2c,1);
+  if(p&&p<3) fl(32,200,112,"More below",0,SIL,0x0a2c,1);
   for(i=0;i<cnt();i++) item(i);
 }
 SEC u32 act(u32 a,u32*ev){
   if(a==COLS){ page(7,B8(THM)); return 1; }
   if(a==KEYC(3)&&!arm){ arm=1; fw_beep(0); item(sel); return 1; }
+  if(a-32<16){ u32 h[3]; fw_flash(0x18b000,h,12); if(h[0]!=0x41585655||h[1]!=*(u32*)0x20002c00||!(h[2]>>(a-32)&1)){ fl(200,8,304,"Not loaded. Use the flasher page",0,YEL,0,0); fw_beep(7); return 1; } }
   if(a&0x80){ u32 e[2]; e[0]=0; e[1]=a&0x3f; quit(); fw_enq(e); return 1; }
   if(a&0x40){ ev[0]=0x100|a&15; return 0; }       /* the firmware closes the menu and starts the tool */
   return a;

@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UV-25 Plus toolkit</title>
+<meta name="description" content="Firmware, apps and channels for the Baofeng UV-25 Plus, in the browser.">
+<meta property="og:title" content="UV-25 Plus toolkit"><meta property="og:description" content="Install custom firmware, load apps and edit channels on the Baofeng UV-25 Plus, in the browser.">
+<meta property="og:image" content="https://raw.githubusercontent.com/dekiller82/baofeng-uv25-plus-custom-firmware/main/docs/img/toolkit.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='8' y='9' width='16' height='22' rx='3' fill='%23075b7a'/><rect x='10' width='4' height='11' rx='2' fill='%23075b7a'/><rect x='11' y='13' width='10' height='7' fill='%236fe3ff'/></svg>">
+<style>
+__STYLE__</style>
+</head>
+<body class="home">
+<header id="nav"><div class="strip"><button class="brand" data-v="home">UV-25 Plus toolkit</button><a href="https://github.com/dekiller82/baofeng-uv25-plus-custom-firmware" target="_blank" rel="noopener">GitHub</a><button id="try">Try it without a radio</button><span id="cab">No cable chosen</span></div>
+<canvas id="scope" aria-hidden="true"></canvas>
+<nav class="tabs" aria-label="Main"><button data-v="flash"><b>Firmware</b><span>Install the custom firmware, or go back to an older version.</span></button><button data-v="apps"><b>Apps</b><span>Repeater book, tone finder, what's active, survival guide, frequency book and saved spots. Needs the custom firmware.</span></button><button data-v="chan"><b>Channels</b><span>Read, edit and back up 1000 channels. Paste from Excel or CSV. Works with CHIRP files.</span></button><button data-v="guide"><b>Manual</b><span>Every menu and app explained, and what to do when something goes wrong.</span></button></nav></header>
+<div id="v-flash">
+<aside id="pic" data-pic="on">
+<div class="demo" id="demo" hidden>Practice run. No radio is used.</div>
+<svg viewBox="0 0 460 620" role="img" aria-labelledby="pt"><title id="pt">Drawing of the radio</title>
+<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#36464e"/><stop offset=".25" stop-color="#26343b"/><stop offset="1" stop-color="#182329"/></linearGradient><linearGradient id="a" x1="0" x2="1"><stop offset="0" stop-color="#2d3b42"/><stop offset="1" stop-color="#121b20"/></linearGradient></defs>
+<g class="cable"><path d="M318 262h34c50 0 20 150 108 150" fill="none" stroke="#0c1519" stroke-width="13"/><rect x="306" y="236" width="42" height="54" rx="7" fill="#0c1519"/><rect x="312" y="242" width="5" height="42" rx="2" fill="#40525b"/></g>
+<rect x="151" y="-20" width="34" height="118" rx="13" fill="url(#a)"/><rect x="148" y="88" width="40" height="30" rx="5" fill="#101a1f"/>
+<g><rect x="256" y="78" width="54" height="46" rx="7" fill="#101a1f"/><path d="M266 83v38M276 83v38M286 83v38M296 83v38" stroke="#33454d" stroke-width="3"/></g>
+<g class="turn" fill="none" stroke="#ffd34d" stroke-width="7" stroke-linecap="round"><path d="M245 62c14-26 60-28 76-2"/><path d="m309 62 14 0 2-15"/></g>
+<!-- side buttons, top to bottom: extra button, PTT, two flash mode buttons -->
+<rect x="127" y="138" width="18" height="30" rx="6" fill="#4a5c65"/>
+<rect x="125" y="176" width="20" height="92" rx="7" fill="#c8503c"/>
+<rect class="key sk" x="127" y="277" width="18" height="33" rx="6" fill="#4a5c65"/><rect class="key sk" x="127" y="318" width="18" height="33" rx="6" fill="#4a5c65"/>
+<path d="M152 110h148q14 0 14 14v452q0 22-22 22H160q-22 0-22-22V124q0-14 14-14Z" fill="url(#g)"/>
+<path d="M152 110h148q14 0 14 14v5q0-13-14-13H152q-14 0-14 13v-5q0-14 14-14Z" fill="#5a6d76"/>
+<rect class="led" x="162" y="134" width="76" height="9" rx="4.5"/>
+<path d="M156 154h140l10 10v124l-10 10H156l-10-10V164Z" fill="#6b5a50"/><path d="M172 164h108l14 14v96l-14 14H172l-14-14v-96Z" fill="#10191d"/><path d="M158 194h136M158 256h136" stroke="#6b5a50" stroke-width="6"/>
+<rect x="152" y="308" width="148" height="122" rx="8" fill="#0a1114"/><rect class="scr" x="160" y="317" width="132" height="104" rx="3" fill="#0d6b8c"/>
+<g id="scr" fill="#fff" font-family="ui-monospace,Consolas,Menlo,monospace" text-anchor="middle"><text id="s1" x="226" y="355" font-size="15"></text><text id="s2" x="226" y="387" font-size="21" font-weight="700"></text><rect id="s3" x="170" y="401" width="0" height="7" fill="#6fe3ff"/></g>
+<image id="simg" x="160" y="319" width="132" height="99"/>
+<g id="keys"></g>
+<g fill="#e9f8fd" font-size="17" font-family="inherit">
+<g class="hand"><path d="M120 293H94M120 334H94M94 293v41M94 313H78" stroke="#ffd34d" stroke-width="3" fill="none"/><text x="72" y="305" text-anchor="end" font-weight="650">Hold</text><text x="72" y="327" text-anchor="end" font-weight="650">both</text></g>
+<text x="114" y="228" text-anchor="end">PTT</text><g class="turn"><text x="326" y="92" font-weight="650" fill="#ffd34d">Turn on</text></g></g>
+<g class="usb"><path d="M372 640c0-60 0-66 0-92" fill="none" stroke="#0c1519" stroke-width="13"/><rect x="350" y="500" width="44" height="54" rx="7" fill="#0c1519"/><rect x="358" y="474" width="28" height="28" fill="#c3d0d6"/><path d="M364 482v8M380 482v8" stroke="#53646c" stroke-width="5"/><path d="M372 462v-14m-8 8 8-9 8 9" stroke="#ffd34d" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M340 340h130v84H340q-8 0-8-8v-68q0-8 8-8Z" fill="#c3d0d6"/><path d="M332 404h138v20H340q-8 0-8-8Z" fill="#8fa2ab"/><rect x="356" y="424" width="32" height="7" fill="#0c1519"/><text x="346" y="380" font-size="17" font-weight="650" fill="#0c1a21">Computer</text></g>
+</svg>
+</aside>
+<main>
+<ol class="steps" id="steps"><li>Firmware</li><li>Cable</li><li>Flash mode</li><li>Flash</li><li>Apps</li><li>Done</li></ol>
+<div id="view"></div>
+<div class="help" id="help">
+<details><summary>How flashing works</summary><div><ol class="do" style="margin-top:4px">
+<li>Choose the firmware.</li><li>Plug the USB end of the cable into this computer. Leave the radio end loose.</li><li>Radio off. Hold the two buttons below PTT and switch it on. The light turns green.</li><li>Plug the cable into the radio and start. It takes under a minute.</li><li>Unplug the cable from the radio, then switch the radio off and on.</li><li>Plug it back in and load the extra apps, with the radio on normally.</li></ol>
+<p style="margin-top:14px">Flash mode is separate from the firmware. If a flash fails or a firmware doesn't start, you can enter flash mode again and flash another file.</p></div></details>
+<details id="h-cable"><summary>My cable isn't in the list</summary><div><ul>
+<li>Unplug the USB end, wait three seconds and plug it into another USB port.</li>
+<li>Close other radio software, such as CHIRP or Baofeng Bootloader Pro.</li>
+<li><b>Windows:</b> open Device Manager and look under Ports. If the cable shows a warning sign, install the driver for its chip (Prolific PL2303, CH340, FTDI or CP210x).</li>
+<li><b>macOS:</b> if no port shows up, install the driver from the maker of the cable's chip, then restart.</li>
+<li><b>Linux:</b> give your user access to serial ports with the command below, then log out and in. On Arch the group is <code>uucp</code>.<br><code>sudo usermod -aG dialout $USER</code></li>
+<li><b>Linux with a CH340 cable:</b> the <code>brltty</code> package can take over the cable. Removing it frees the port, but don't do that if you use a braille display.</li></ul></div></details>
+<details id="h-silent"><summary>The radio isn't found</summary><div><ul>
+<li>Push the plug firmly into the radio. It needs some force to seat fully.</li>
+<li>Check that the green light is on. If the radio starts normally, switch it off and hold both buttons before you switch it on.</li>
+<li>Hold the two small buttons <b>below</b> PTT. Not PTT itself, and not the button above it.</li>
+<li>Use a charged battery.</li></ul></div></details>
+<details><summary>Go back to the original firmware</summary><div><p>Choose <b>Another file</b> in the first step and open <code>UV25Pro_NRF_401+_V0.23_250522.kdhx</code>. It is in <a href="https://baofeng.s3.amazonaws.com/Baofeng_UV-25_Plus_Firware_Update_Guide_20250526.zip" rel="noopener" target="_blank">Baofeng's update package</a>. Save that file next to this page, so you have it when there is no internet.</p></div></details>
+<details id="h-log"><summary>Technical log</summary><div><pre id="log">Nothing yet.</pre><button class="btn alt" id="copy">Copy log</button></div></details>
+<button class="link" id="practice">Practice without a radio</button>
+</div>
+</main>
+</div>
+<section id="v-chan" hidden style="max-width:1280px">
+<h1>Channels</h1><p class="lead" style="margin:0">Read them from the radio, change them here and write them back. Copy rows or columns in Excel, Google Sheets or another CSV, click a cell and press <b>Ctrl+V</b>.</p><p style="margin:8px 0 0;color:var(--soft)">New in 1.5 and so far only tested in an emulator. Every write saves a backup first, so keep that file.</p>
+<div class="tools"><button class="btn" id="c-read">Read from radio</button><button class="btn" id="c-write">Write to radio</button><button class="ghost" id="c-import">Paste or import a table</button><button class="ghost" id="c-open">Open file</button><button class="ghost" id="c-backup">Save backup</button><button class="ghost" id="c-csv">Save CHIRP CSV</button><button class="ghost" id="c-undo">Undo</button><span class="sp"></span><span id="c-n" style="color:var(--soft)"></span></div>
+<p class="cmsg" id="cmsg" role="status"></p><progress id="c-prog" max="1" value="0" hidden></progress>
+<div class="start" id="c-empty"><ol class="do"><li>Switch the radio on normally and wait for the main screen.</li><li>Plug the cable into the computer and the radio.</li><li>Read the channels. It takes about half a minute.</li></ol><div class="row"><button class="btn" id="c-read2">Read from radio</button><button class="btn alt" id="c-open2">Open a file</button><button class="btn alt" id="c-import2">Paste a table</button><button class="link" id="c-new">Start with an empty table</button></div></div>
+<div id="c-edit" hidden><div id="zones" role="tablist" aria-label="Zones"></div>
+<div class="sub"><label>Zone name<input id="zname" maxlength="12"></label><button class="ghost" id="c-add">Add from the books</button><span id="c-sel"></span><button class="ghost" id="c-copy">Copy</button><button class="ghost" id="c-paste">Paste</button><button class="ghost" id="c-up">Move up</button><button class="ghost" id="c-down">Move down</button><button class="ghost" id="c-del">Delete</button></div>
+<div id="c-tbl"><table><thead><tr><th>Channel</th><th>Name</th><th>Receive MHz</th><th>Transmit</th><th>Tone sent</th><th>Tone needed</th><th>Power</th><th>Width</th><th>Scan</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+<input type="file" id="c-file" accept=".csv,.json" hidden><datalist id="l-tx"><option value="Off"><option value="Same"><option value="-0.6"><option value="+1.6"><option value="-7.6"></datalist><datalist id="l-tone"></datalist>
+<dialog id="c-paste-d" aria-labelledby="p-h"><h2 id="p-h">Paste or import a table</h2>
+<div id="p-in"><p>Paste rows from Excel, Google Sheets or any CSV. You choose what each column means in the next step.</p><textarea id="p-text" aria-label="Table" spellcheck="false" placeholder="Name, Frequency, Tone"></textarea><div class="row"><button class="btn" id="p-next">Continue</button><button class="btn alt" id="p-file">Open a CSV file</button><button class="link" data-close>Cancel</button></div></div>
+<div id="p-map" hidden><p>Check what each column is. Set the ones you don't need to "Leave out".</p><div class="prev"><table id="p-tab"></table></div>
+<div class="pf"><label><input type="checkbox" id="p-head">The first row has the column names</label><label>Start at zone<input type="number" id="p-zone" min="1" max="10"></label><label>channel<input type="number" id="p-ch" min="1" max="100"></label></div><p id="p-sum" style="max-width:none;margin:14px 0 0;font-weight:600" role="status"></p>
+<div class="row"><button class="btn" id="p-go">Put in the table</button><button class="btn alt" id="p-back">Back</button><button class="link" data-close>Cancel</button></div></div></dialog>
+<dialog id="c-list" aria-labelledby="l-h"><h2 id="l-h">Add from the books</h2><select id="l-group" aria-label="List" style="margin:0;max-width:100%"></select><input type="search" id="l-q" placeholder="Search" aria-label="Search"><div id="l-items"></div>
+<label class="ltx"><input type="checkbox" id="l-tx"><span>Allow transmitting on these channels. Only with the right licence. Off means listening only.</span></label>
+<div class="row"><button class="btn" id="l-add">Add to this zone</button><button class="btn alt" data-close>Cancel</button><button class="link" id="l-all">Tick all</button></div></dialog>
+</section>
+<article id="v-guide" hidden>__GUIDE__</article>
+<script id="fw" type="application/json">__FW__</script>
+<script id="appdata" type="application/json">__FILES__</script>
+<script>
+const DCS = __DCS__, CTCSS = __CT__;
+__CORE__
+</script>
+<script>
+__SCOPE__
+__CHUI__
+</script>
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s), FW = JSON.parse($('#fw').textContent), view = $('#view'), pic = $('#pic');
+const bytes = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
+const hash = async d => [...new Uint8Array(await crypto.subtle.digest('SHA-256', d))].map(x => x.toString(16).padStart(2, '0')).join('');
+const KNOWN = {
+  'ff199d6b56ac4833d01925de20f897fa5f58f558c510088adf5f1e293f0e95a5': ['Original Baofeng V0.23'],
+  [FW.v10.sha]: ['Custom firmware 1.0'], [FW.v11a.sha]: ['App installer for 1.2'], [FW.v11b.sha]: ['Custom firmware 1.2'], [FW.v13a.sha]: ['App installer for 1.3'], [FW.v13b.sha]: ['Custom firmware 1.3'], [FW.v14a.sha]: ['App installer for 1.4'], [FW.v14b.sha]: ['Custom firmware 1.4'], [FW.v15a.sha]: ['App installer for 1.5'], [FW.v15b.sha]: ['Custom firmware 1.5'],
+  __BROKEN__
+};
+const CABLES = [[0x067b, 'Prolific cable'], [0x1a86, 'CH340 cable'], [0x0403, 'FTDI cable'], [0x10c4, 'CP210x cable']];
+const part = (k, name) => ({ data: bytes(FW[k].b64), sha: FW[k].sha, name });
+let shown = 'home', show = 0;
+let choice = 'v15', flow = 'fw', sure = false, picks = null, image = null, file = null, fileMsg = '', port = null, parts = [], cur = 0, busy = false, halt = false, demo = false, lock = null, lines = [];
+const log = s => { lines.push(new Date().toTimeString().slice(0, 8) + '  ' + s); $('#log').textContent = lines.slice(-300).join('\n'); };
+const plan = () => choice === 'v15' ? [part('v15a', 'the app installer'), part('v15b', 'firmware 1.5')] : choice === 'v14' ? [part('v14a', 'the app installer'), part('v14b', 'firmware 1.4')] : choice === 'v13' ? [part('v13a', 'the app installer'), part('v13b', 'firmware 1.3')] : choice === 'v11' ? [part('v11a', 'the app installer'), part('v11b', 'firmware 1.2')] : choice === 'v10' ? [part('v10', 'firmware 1.0')] : file ? [file] : [];
+
+/* one screen at a time */
+function screen(step, picture, html, s1 = '', s2 = '') {
+  [...$('#steps').children].forEach((li, i) => { li.className = i < step ? 'past' : i === step ? 'now' : ''; i === step ? li.setAttribute('aria-current', 'step') : li.removeAttribute('aria-current'); });
+  clearInterval(show); pic.dataset.pic = picture; radio(s1, s2); zoom(picture === 'app' ? [134, 292, 184, 236] : [0, 0, 460, 620]); cab();
+  view.innerHTML = '<section>' + html + '</section>';
+  $('#practice').hidden = step > 0 && !(step === 4 && $('#practice').dataset.a) || demo; tabs(); $('#demo').hidden = !demo;
+  const h = $('h1', view); h.tabIndex = -1; if (screen.ready) { h.focus({ preventScroll: true }); (innerWidth < 821 ? main : window).scrollTo?.(0, 0); } screen.ready = 1;
+}
+const main = $('main');
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, box = [0, 0, 460, 620]; let tween = 0;
+/* moves the drawing closer or back */
+function zoom(to) { const from = [...box], t0 = performance.now(), id = ++tween, el = $('#pic svg'), f = t => { if (id !== tween) return; const k = calm ? 1 : Math.min(1, Math.max(0, (t - t0) / 700)), e = 1 - (1 - k) ** 4; to.forEach((v, i) => box[i] = from[i] + (v - from[i]) * e); el.setAttribute('viewBox', box.map(v => v.toFixed(2)).join(' ')); if (k < 1) requestAnimationFrame(f); }; f(calm ? t0 + 1e4 : t0); }
+function radio(a, b, p = 0) { $('#s1').textContent = a; $('#s2').textContent = b; $('#s3').setAttribute('width', 112 * p); }
+const click = (id, f) => { const e = $('#' + id); if (e) e.onclick = f; };
+const open = id => { const d = $('#' + id); d.open = true; d.scrollIntoView({ block: 'center' }); };
+
+function stepFirmware() {
+  screen(0, 'on', `<h1>Which firmware do you want?</h1><p class="lead">Charge the battery and <button class="link" id="tobk" style="padding:0;min-height:0;font-size:inherit">back up your channels</button> first.</p>
+  <fieldset id="drop"><legend hidden>Firmware</legend>
+  <label class="opt"><input type="radio" name="fw" value="v15"><b>Version 1.5</b><span>Everything from 1.4, plus extra apps: repeater book, tone finder, what's active, survival guide, frequency book and saved spots. Flashes in two parts, then loads the apps. The new apps have only been tested in an emulator so far.</span></label>
+  <label class="opt"><input type="radio" name="fw" value="v14"><b>Version 1.4</b><span>The previous release. All built-in apps and P2000, without the extra apps. Flashes in two parts.</span></label>
+  </fieldset><details class="old"><summary>Older versions and other files</summary><fieldset id="old"><legend hidden>Older versions</legend>
+  <label class="opt"><input type="radio" name="fw" value="v13"><b>Version 1.3</b><span>One menu with every function, saving found signals to a channel, a sun compass, night and daylight colours, and the new look on more screens. Flashes in two parts, also when you already have 1.2.</span></label>
+  <label class="opt"><input type="radio" name="fw" value="v11"><b>Version 1.2</b><span>1.0 plus a new look for the main screen and menu, and apps: signal finder, sideband, range scan, full watch, Morse and a signal log. Flashes in two parts.</span></label>
+  <label class="opt"><input type="radio" name="fw" value="v10"><b>Version 1.0</b><span>The first release, without the apps. Flashes in one go. Known problem: no sound in dark mode.</span></label>
+  <label class="opt"><input type="radio" name="fw" value="file"><b>Another file</b><span id="fname">A .kdhx file for the UV-25 Plus, such as the original firmware. You can also drop it here.</span></label>
+  </fieldset></details><input type="file" id="file" accept=".kdhx" hidden><div id="fmsg"></div>
+  <div class="row"><button class="btn" id="next">Continue</button></div>`, 'UV-25 PLUS', '446.00625');
+  const draw = () => {
+    $(`[value=${choice}]`).checked = true; if ($('#old [value=' + choice + ']')) $('.old').open = true; $('#next').disabled = choice === 'file' && !file;
+    $('#fname').textContent = file && choice === 'file' ? file.name + ' (' + file.fname + ')' : 'A .kdhx file for the UV-25 Plus, such as the original firmware. You can also drop it here.';
+    const m = $('#fmsg'); m.textContent = ''; if (choice === 'file' && fileMsg) { const p = document.createElement('p'); p.className = 'note' + (file ? '' : ' bad'); p.textContent = fileMsg; m.append(p); }
+  };
+  const take = async f => { if (!f) return; choice = 'file'; await load(f); if ($('#fname')) draw(); };
+  view.querySelectorAll('[name=fw]').forEach(r => r.onchange = () => { choice = r.value; draw(); if (choice === 'file' && !file) $('#file').click(); });
+  $('#old .opt:last-child', view).onclick = e => { if (e.target.name === 'fw' && choice === 'file') $('#file').click(); };
+  $('#file').onchange = e => { take(e.target.files[0]); e.target.value = ''; };
+  document.ondragover = e => { e.preventDefault(); { const o = $('.old'); if (o) { o.open = true; $('#v-flash').classList.add('drag'); } } };
+  document.ondragleave = () => $('#v-flash').classList.remove('drag');
+  document.ondrop = e => { e.preventDefault(); $('#v-flash').classList.remove('drag'); if ($('#drop')) take(e.dataTransfer.files[0]); };
+  click('next', () => { parts = plan(); cur = 0; port && !demo ? stepMode() : stepCable(); }); click('tobk', () => go('chan')); draw();
+}
+async function load(f) {
+  file = null;
+  if (f.size > 200000) return void (fileMsg = 'This file has the wrong size for a UV-25 Plus.');
+  const data = new Uint8Array(await f.arrayBuffer()), sha = await hash(data), k = KNOWN[sha];
+  log(`file ${data.length} bytes, sha256 ${sha}`);
+  if (k?.[1]) return void (fileMsg = k[1]);
+  if (fileMsg = inspect(data)) return;
+  file = { data, sha, name: k ? k[0] : 'your file', fname: f.name };
+  fileMsg = k ? '' : 'This file is for the UV-25 Plus, but this tool doesn\'t know this version. Only continue if you trust where it came from.';
+  if (sha === FW.v15b.sha) fileMsg = 'The apps and new screens in 1.5 only work after the app installer. Choose Version 1.5 above to do both.';
+  if (sha === FW.v14b.sha) fileMsg = 'The apps and new screens in 1.4 only work after the app installer. Choose Version 1.4 above to do both.';
+  if (sha === FW.v13b.sha) fileMsg = 'The apps and new screens in 1.3 only work after the app installer. Choose Version 1.3 above to do both.';
+  if (sha === FW.v11b.sha) fileMsg = 'The apps and new screens in 1.2 only work after the app installer. Choose Version 1.2 above to do both.';
+}
+
+const afterCable = () => flow === 'apps' ? stepLoad() : stepMode();
+function stepCable(msg = '') {
+  const can = demo || 'serial' in navigator;
+  screen(1, 'cable', !can ? `<h1>Open this page in Chrome or Edge</h1><p class="lead">This browser can't use a programming cable. Chrome, Edge and Chromium can, on Windows, macOS and Linux.</p><p>If you saved this page as a file, right-click it and choose Open with.</p><div class="row"><button class="btn alt" id="back">Back</button></div>`
+  : `<h1>Plug the cable into this computer</h1><p class="lead">${flow === 'apps' ? 'The USB end first.' : 'Only the USB end for now. Leave the radio end loose.'}</p>
+  <p>Then choose the cable. Your browser shows a list of the cables it found.</p><div id="msg"></div>
+  <div class="row"><button class="btn" id="pick">Choose cable</button><button class="btn alt" id="back">Back</button></div>
+  <div class="row" style="margin-top:8px"><button class="link" id="all">Show every port</button><button class="link" id="nocable">My cable isn't in the list</button></div>`, 'UV-25 PLUS', '446.00625');
+  if (msg) note(msg);
+  const pick = async all => {
+    if (demo) { port = { demo: 1 }; return afterCable(); }
+    try { port = await navigator.serial.requestPort(all ? {} : { filters: CABLES.map(c => ({ usbVendorId: c[0] })) }); }
+    catch (e) { return note(e.name === 'NotFoundError' ? 'No cable chosen. If the list was empty, check the USB end or use Show every port.' : e.message); }
+    const i = port.getInfo(); log(`port ${i.usbVendorId?.toString(16) ?? 'no usb id'}:${i.usbProductId?.toString(16) ?? ''}`); afterCable();
+  };
+  click('pick', () => pick(false)); click('all', () => pick(true)); click('nocable', () => open('h-cable')); click('back', () => flow === 'apps' ? stepApps() : stepFirmware());
+}
+const note = (t, bad = 1) => { const m = $('#msg'); if (!m) return; m.innerHTML = ''; const p = document.createElement('p'); p.className = 'note' + (bad ? ' bad' : ''); p.textContent = t; m.append(p); };
+const cableName = () => demo ? 'Practice cable' : CABLES.find(c => c[0] === port?.getInfo().usbVendorId)?.[1] || 'Serial port';
+
+function stepMode() {
+  const two = parts.length > 1;
+  screen(2, 'hold', `<h1>Put the radio in flash mode</h1>${two ? `<p class="lead">Part ${cur + 1} of 2: ${parts[cur].name}.</p>` : ''}
+  <ol class="do"><li>Switch the radio <b>off</b>.<small>Keep the cable out of the radio for now.</small></li>
+  <li><b>Hold the two buttons below PTT</b> and switch the radio on.<small>The bar above the speaker turns green and the screen stays black. Let go of the buttons.</small></li>
+  <li>Plug the cable into the radio.<small>Push it in all the way.</small></li></ol>
+  <div class="row"><button class="btn" id="go">Start flashing</button><button class="btn alt" id="back">Back</button></div>${two && !cur ? '<div class="row" style="margin-top:8px"><button class="link" id="skip">Part 1 is already done and the radio said DONE</button></div>' : ''}<p id="cn" style="margin:16px 0 0;color:var(--soft)"></p>`);
+  click('skip', () => { cur = 1; stepMode(); });
+  $('#cn').textContent = 'Using: ' + cableName() + '. ';
+  const b = document.createElement('button'); b.className = 'link'; b.textContent = 'Change'; b.onclick = () => { port = null; stepCable(); }; $('#cn').append(b);
+  click('go', run); click('back', () => { if (cur) return stepInstaller(); demo ? stepCable() : stepFirmware(); });
+}
+
+async function run() {
+  if (busy) return; const fw = parts[cur]; busy = true; halt = false;
+  screen(3, 'plug', `<h1 id="t">Looking for the radio</h1><div id="body"><div class="wait" role="status">Waiting for an answer</div><p class="lead">The radio should be in flash mode, with the green light on and the cable plugged in. Flashing starts by itself.</p><div class="row"><button class="btn alt" id="stop">Stop</button><button class="link" id="nr">The radio isn't found</button></div></div>`);
+  click('stop', () => { halt = true; $('#stop').disabled = true; }); click('nr', () => open('h-silent'));
+  let err = null, writing = false;
+  try {
+    if (await hash(fw.data) !== fw.sha) throw new FlashError('file', 'The firmware in this page is damaged. Download the page again.');
+    log(`flash ${fw.name}, ${fw.data.length} bytes`);
+    try { lock = await navigator.wakeLock?.request('screen'); } catch {}
+    await flash(demo ? new PracticePort(window.practice || {}) : port, fw.data, {
+      log, stop: () => halt,
+      on(s, p) {
+        if (s === 'write') {
+          if (!writing) { writing = true; pic.dataset.pic = 'write'; $('#t').textContent = 'Flashing. Don\'t touch the radio'; $('#body').innerHTML = `<div class="pct" id="pct">0%</div><div class="bar" id="bar" role="progressbar" aria-label="Flashing" aria-valuemin="0" aria-valuemax="100"><div></div></div><p class="lead">Leave the cable in and keep this page open.</p>`; }
+          scope.slow = true; scope.tune(p, true); const n = Math.floor(p * 100); $('#pct').textContent = n + '%'; $('#bar').firstChild.style.width = p * 100 + '%'; $('#bar').setAttribute('aria-valuenow', n);
+        }
+      },
+    });
+  } catch (e) { err = e; log('stopped: ' + (e.kind || e.name) + ' ' + e.message); }
+  busy = false; scope.slow = false; rest(); try { lock?.release(); } catch {}
+  if (!err) return parts.length > 1 && !cur ? stepInstaller() : choice === 'v15' ? stepApps() : stepDone();
+  if (err.kind === 'stop') return stepMode();
+  stepFail(err, writing);
+}
+
+function stepFail(e, writing) {
+  const T = { open: 'The cable is in use', silent: 'The radio wasn\'t found', lost: 'The cable was disconnected', file: 'The firmware file is damaged' };
+  const D = {
+    open: 'Close other radio software, such as CHIRP or Baofeng Bootloader Pro. Then unplug the USB end, plug it back in and try again. On Linux, check the access command under "My cable isn\'t in the list".',
+    silent: 'Check that the green light is on and that the plug is all the way in. Then try again.',
+  };
+  screen(3, 'hold', `<h1></h1><p class="lead"></p>${writing ? '<p class="note">The firmware on the radio is not complete now, so it won\'t start normally. That can be fixed: flash mode still works. Put the radio in flash mode and flash again.</p>' : e.kind === 'file' ? '' : '<p>Nothing was written to the radio.</p>'}
+  <div class="row"><button class="btn" id="again">Try again</button><button class="btn alt" id="other">Choose another cable</button><button class="link" id="lg">Show log</button></div>`);
+  $('h1', view).textContent = T[e.kind] || (writing ? 'Flashing stopped' : 'The radio refused to start'); $('.lead', view).textContent = D[e.kind] || e.message;
+  click('again', () => e.kind === 'file' ? stepFirmware() : port ? stepMode() : stepCable()); click('other', () => { port = null; stepCable(); }); click('lg', () => open('h-log'));
+}
+
+function stepInstaller(help = false) {
+  screen(3, 'on', !help ? `<h1>Let the radio install the apps</h1><p class="lead">Part 1 of 2 is on the radio.</p>
+  <ol class="do"><li>The radio restarts by itself and shows the installer.<small>If it doesn't, switch it off and on without holding any buttons.</small></li><li>Wait until the screen says <b>DONE</b>.</li><li><b>Unplug the cable from the radio.</b></li></ol>
+  <div class="row"><button class="btn" id="ok">It says DONE</button><button class="btn alt" id="no">It says something else</button></div>`
+  : `<h1>What does the radio show?</h1><ul class="cases">
+  <li><b>RUN IT AGAIN</b><small>Switch the radio off and on. The installer then repeats only the parts that failed.</small></li>
+  <li><b>IN USE, NOTHING WRITTEN</b> or <b>UNKNOWN CHIP</b><small>Your radio's memory differs from what the installer expects. Take a photo of the screen and use version 1.0.</small></li>
+  <li><b>It stops at line 1</b><small>This radio can't run the apps, and nothing was written. Take the battery out and use version 1.0.</small></li>
+  <li><b>Nothing, the screen stays black</b><small>Unplug the cable, switch the radio off and take the battery out for 30 seconds. Then flash version 1.0.</small></li>
+  <li><b>The old firmware starts</b><small>The installer was not flashed. Go back and flash part 1 again.</small></li></ul>
+  <div class="row"><button class="btn" id="ok">It says DONE now</button><button class="btn alt" id="v10">Flash 1.0 instead</button><button class="btn alt" id="re">Flash part 1 again</button></div>`, 'INSTALLER', help ? '?' : 'DONE');
+  click('ok', () => { cur = 1; stepMode(); }); click('no', () => stepInstaller(true)); click('re', () => { cur = 0; stepMode(); });
+  click('v10', () => { choice = 'v10'; parts = plan(); cur = 0; stepMode(); });
+}
+
+/* extra apps, through the normal firmware */
+const appFiles = {}; window.appFile = n => { if (!appFiles[n]) { const [c, t] = AD.files[n], b = bytes(t); if (crc32(b) !== c) throw new FlashError('file', 'This page is damaged. Download it again.'); appFiles[n] = b; } return appFiles[n]; };
+const SCR = __SCR__, AD = JSON.parse($('#appdata').textContent), allFiles = () => Object.fromEntries(Object.keys(AD.files).map(n => [n, appFile(n)])), kb = n => Math.round(n / 1024) + ' KB';
+const mins = () => { const m = Math.ceil(image.length / 4096 * .75 / 60); return m < 2 ? 'about a minute' : `about ${m} minutes`; };
+function stepApps() {
+  flow = 'apps'; picks ??= new Set(AD.cat.filter(c => c.on).map(c => c.key)); const after = parts.length > 1 && cur === 1;
+  screen(4, 'app', `<h1>Which apps do you want?</h1>
+  <div class="only" role="note"><h2>Only works on the custom firmware</h2><p>These apps need <b>version 1.5</b>, with both parts installed. They won't show up on the factory firmware or on any other version.</p>${after ? '<label><span>You just installed it, so you can continue.</span></label>' : '<label><input type="checkbox" id="sure"><span>My radio runs version 1.5</span></label><button class="link" id="getfw">Install it first</button>'}</div>
+  <fieldset id="apps"><legend hidden>Apps</legend>${AD.cat.map(c => `<label class="opt"><input type="checkbox" value="${c.key}"><b>${c.name}</b><span>${c.text}</span></label>`).join('')}</fieldset>
+  <div class="room"><div></div></div><p id="room" style="color:var(--soft)"></p><p class="note">Loading replaces the whole set, so tick everything you want to keep. Channels, settings, spots and routes stay as they are.</p>
+  <div class="row"><button class="btn" id="next">Continue</button>${after ? '<button class="btn alt" id="skipapps">Skip the apps</button>' : ''}</div>`, 'UV-25 PLUS', '446.00625');
+  const box = [...view.querySelectorAll('#apps input')], draw = () => {
+    for (const c of AD.cat) if (c.needs && !picks.has(c.needs)) picks.delete(c.key);
+    box.forEach(b => { const c = AD.cat.find(c => c.key === b.value); b.checked = picks.has(b.value); b.disabled = !!c.needs && !picks.has(c.needs); });
+    try { image = pack(AD.abi, AD.cat, allFiles(), [...picks]); $('#room').textContent = `${kb(image.length)} of ${kb(HI - LO)} used. Loading takes ${mins()}.`; $('.room div').style.width = image.length / (HI - LO) * 100 + '%'; } catch (e) { image = null; $('#room').textContent = e.message; }
+    $('#next').disabled = !image || $('#sure') && !$('#sure').checked;
+  };
+  if ($('#sure')) { $('#sure').checked = sure; $('#sure').onchange = e => { sure = e.target.checked; draw(); }; click('getfw', () => go('flash')); }
+  box.forEach(b => b.onchange = () => { b.checked ? picks.add(b.value) : picks.delete(b.value); draw(); }); draw();
+  /* the radio shows the real screen of each app, one after the other, or the one you point at */
+  const rows = box.map(b => b.closest('.opt')), look = i => { rows.forEach((o, k) => o.classList.toggle('live', k === i)); $('#simg').setAttribute('href', SCR[box[i].value]); }; let k = 0; look(0);
+  const run = () => { clearInterval(show); if (!calm) show = setInterval(() => look(k = (k + 1) % rows.length), 3000); }; run();
+  rows.forEach((o, i) => { o.onpointerenter = () => { clearInterval(show); look(k = i); }; o.onpointerleave = run; box[i].onfocus = () => { clearInterval(show); look(k = i); }; });
+  click('next', () => port ? stepLoad() : stepCable()); click('skipapps', () => { flow = 'fw'; stepDone(); });
+}
+function stepLoad() {
+  const after = parts.length > 1 && cur === 1;
+  screen(4, 'plugon', `<h1>Switch the radio on normally</h1><p class="lead">No flash mode this time, so don't hold any buttons.</p>
+  <ol class="do">${after ? '<li><b>Unplug the cable from the radio.</b></li><li>Switch the radio off and on and wait for the main screen.</li><li>Plug the cable back into the radio.</li>' : '<li>Switch the radio on and wait for the main screen.</li><li>Plug the cable into the radio.<small>Push it in all the way.</small></li>'}</ol>
+  <div class="row"><button class="btn" id="go">Load the apps</button><button class="btn alt" id="back">Back</button></div><p id="cn" style="margin:16px 0 0;color:var(--soft)"></p>`, 'UV-25 PLUS', '446.00625');
+  $('#cn').textContent = 'Using: ' + cableName() + '. '; const b = document.createElement('button'); b.className = 'link'; b.textContent = 'Change'; b.onclick = () => { port = null; stepCable(); }; $('#cn').append(b);
+  click('go', runApps); click('back', stepApps);
+}
+async function runApps() {
+  if (busy) return; busy = true; let err = null, writing = false;
+  screen(4, 'plugon', '<h1 id="t">Looking for the radio</h1><div id="body"><div class="wait" role="status">Waiting for an answer</div></div>', 'UV-25 PLUS', '446.00625');
+  const on = (s, p) => {
+    if (s !== 'write') return;
+    if (!writing) { writing = true; $('#t').textContent = 'Loading. Don\'t touch the radio'; $('#body').innerHTML = `<div class="pct" id="pct">0%</div><div class="bar" id="bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><div></div></div><p class="lead">This takes ${mins()}. Leave the cable in and keep this page open.</p>`; }
+    scope.slow = true; scope.tune(p, true); const n = Math.floor(p * 100); $('#pct').textContent = n + '%'; $('#bar').firstChild.style.width = p * 100 + '%'; $('#bar').setAttribute('aria-valuenow', n);
+  };
+  try {
+    try { lock = await navigator.wakeLock?.request('screen'); } catch {}
+    log(`apps: ${[...picks].join(' ') || 'none'}, ${image.length} bytes`);
+    if (demo) { for (let i = 0; i <= 40; i++) { await sleep(window.practice?.delay ?? 60); on('write', i / 40); } } else await writeApps(port, image, { log, on });
+  } catch (e) { err = e; log('stopped: ' + (e.kind || e.name) + ' ' + e.message); }
+  busy = false; scope.slow = false; rest(); try { lock?.release(); } catch {}
+  if (!err) return stepDone();
+  const T = { open: 'The cable is in use', silent: 'The radio wasn\'t found', lost: 'The cable was disconnected', file: 'This page is damaged' }, D = { open: 'Close other radio software, such as CHIRP. Then unplug the USB end, plug it back in and try again.', silent: 'Switch the radio off and on without holding any buttons. Wait for the main screen, push the plug in all the way and try again.', lost: 'Switch the radio off and on, plug the cable back in and load again.' };
+  screen(4, 'plugon', `<h1></h1><p class="lead"></p><p${writing ? ' class="note"' : ''}>${writing ? 'The apps are not complete, so the menu shows "Not loaded" until you load them again. The rest of the radio works normally.' : 'Nothing was written to the radio.'}</p><div class="row"><button class="btn" id="again">Try again</button><button class="btn alt" id="other">Choose another cable</button><button class="link" id="lg">Show log</button></div>`, 'UV-25 PLUS', '446.00625');
+  $('h1', view).textContent = T[err.kind] || 'Loading stopped'; $('.lead', view).textContent = D[err.kind] || 'Switch the radio off and on, then try again.';
+  click('again', () => port ? stepLoad() : stepCable()); click('other', () => { port = null; stepCable(); }); click('lg', () => open('h-log'));
+}
+
+function stepDone() {
+  const apps = flow === 'apps', fw = parts.length > 0, W = { guide: 'Emergency, 4', book: 'Radio, 0', rep: 'Radio, scroll down', tone: 'Radio, scroll down', act: 'Scan & find, scroll down', spots: 'Position, 2' };
+  screen(5, 'on', `<h1>${demo ? 'That was the practice run' : apps ? 'The apps are on the radio' : 'The radio is flashed'}</h1>
+  <ol class="do"><li><b>Unplug the cable from the radio.</b><small>With the cable in, the buttons and the speaker don't work.</small></li>${apps ? '<li>The radio restarts by itself.<small>If the screen stays the same, switch it off and on.</small></li>' : '<li>Switch the radio off and on.</li>'}
+  <li>${apps ? 'Press <b>OK</b> for the menu.<small>The first time you open an app the radio checks it, which can take a few seconds.</small>' : `Check the sound, the buttons and your channels.<small>${parts.length > 1 ? 'Press OK for the menu.' : 'Try talking both ways with a second radio before you rely on it.'}</small>`}</li></ol>
+  ${apps && picks.size ? `<div class="tbl"><table><tr><th>App</th><th>In the menu</th></tr>${AD.cat.filter(c => picks.has(c.key) && W[c.key]).map(c => `<tr><td><b>${c.name}</b></td><td>${W[c.key]}</td></tr>`).join('')}</table></div>` : ''}
+  ${fw ? '<p class="note">Baofeng\'s own guide ends with a reset in menu 27. That can erase your channels, so only do it if the radio behaves strangely.</p>' : ''}
+  <div class="row"><button class="btn" id="how">How everything works</button><button class="btn alt" id="more">${demo ? 'Use a real radio' : 'Start again'}</button></div>`, 'READY', '446.00625');
+  click('how', () => go('guide')); click('more', () => { if (demo) port = null; demo = false; parts = []; cur = 0; flow = 'fw'; stepFirmware(); });
+}
+
+/* the parts of the page */
+const cab = () => { const c = $('#cab'); c.className = port ? 'on' : ''; c.textContent = demo ? 'Practice run' : port ? cableName() : 'No cable chosen'; if (demo) { const b = document.createElement('button'); b.className = 'link'; b.style.cssText = 'padding:0;min-height:0'; b.textContent = 'Stop'; b.onclick = () => location.reload(); c.append(b); } };
+function go(v) {
+  if (busy || chan.busy()) return;
+  if (v === 'flash' && shown === 'flash' || v === 'apps' && shown === 'apps') return;
+  if (v === 'flash' && flow === 'apps' && shown !== 'chan' && shown !== 'guide' && shown !== 'home' || v === 'flash' && flow === 'apps' && !parts.length) { flow = 'fw'; parts = []; cur = 0; stepFirmware(); }
+  if (v === 'apps' && flow !== 'apps') { parts = []; cur = 0; stepApps(); }
+  shown = v; document.body.classList.toggle('home', v === 'home'); $('#v-flash').hidden = v === 'chan' || v === 'guide'; $('#v-chan').hidden = v !== 'chan'; $('#v-guide').hidden = v !== 'guide'; scrollTo(0, 0); cab(); tabs(); if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v);
+}
+const tabs = () => { const v = shown === 'flash' && flow === 'apps' ? 'apps' : shown === 'apps' && flow === 'fw' ? 'flash' : shown; if (v !== shown) shown = v; document.querySelectorAll('.tabs button').forEach(b => b.dataset.v === shown ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); rest(); };
+document.querySelectorAll('#nav [data-v]').forEach(b => b.onclick = () => go(b.dataset.v));
+const VS = ['flash', 'apps', 'chan', 'guide'], at = v => (shown === 'home' ? .125 : .218) + .25 * VS.indexOf(v), rest = () => { scope.roam = shown === 'home'; if (shown !== 'home') scope.tune(at(shown)); else scope.tune(.125); };
+document.querySelectorAll('.tabs button').forEach(b => { b.onpointerenter = b.onfocus = () => scope.tune(at(b.dataset.v), true); b.onpointerleave = b.onblur = rest; });
+$('#try').onclick = () => { go('flash'); $('#practice').click(); };
+/* the channel editor shares the cable */
+window.addLog = log;
+window.getPort = async say => {
+  if (demo) return window.practiceRadio ??= new PracticeRadio({ delay: 4 });
+  if (port && !port.demo) return port;
+  if (!('serial' in navigator)) { say('This browser can\'t use a programming cable. Open this page in Chrome or Edge on a computer.', 'bad'); return null; }
+  try { port = await navigator.serial.requestPort({ filters: CABLES.map(c => ({ usbVendorId: c[0] })) }); cab(); return port; } catch (e) { say(e.name === 'NotFoundError' ? 'No cable chosen. If the list was empty, look under "My cable isn\'t in the list" on the Firmware page.' : e.message, 'bad'); return null; }
+};
+navigator.serial?.addEventListener?.('disconnect', e => { if (!busy && !chan.busy() && port === e.target) { port = null; cab(); } });
+
+$('#keys').innerHTML = [0, 1, 2, 3].map(r => [0, 1, 2, 3].map(c => `<rect x="${154 + c * 37}" y="${441 + r * 33}" width="33" height="27" rx="2" fill="#3a4c55"/><text x="${170.5 + c * 37}" y="${460 + r * 33}" text-anchor="middle" font-size="${r ? 15 : 13}" font-weight="700" fill="${r || c % 3 ? '#e9f8fd' : c ? '#ff6b6b' : '#4dd88a'}">${['⌂▲▼↩', '123✱', '4560', '789#'][r][c]}</text>`).join('')).join('');
+$('#practice').onclick = () => { demo = true; port = null; choice === 'file' && !file && (choice = 'v15'); if (flow === 'fw') { parts = plan(); cur = 0; stepCable(); } else { parts = []; stepApps(); } };
+$('#copy').onclick = async () => { try { await navigator.clipboard.writeText(navigator.userAgent + '\n' + lines.join('\n')); $('#copy').textContent = 'Copied'; } catch { getSelection().selectAllChildren($('#log')); $('#copy').textContent = 'Selected, press Ctrl+C'; } };
+addEventListener('beforeunload', e => { if (busy && !demo) e.preventDefault(); });
+{ const L = [...document.querySelectorAll('.toc a')], T = L.map(a => $(a.getAttribute('href'))), f = () => { if (shown !== 'guide') return; let k = 0; T.forEach((h, i) => { if (h.getBoundingClientRect().top < 260) k = i; }); if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) k = T.length - 1; L.forEach((a, i) => a.classList.toggle('at', i === k)); }; addEventListener('scroll', f, { passive: true }); f(); L.forEach((a, i) => a.onclick = e => { e.preventDefault(); T[i].scrollIntoView(); }); }
+chan.start(); stepFirmware(); { const h = location.hash.slice(1); go(['flash', 'apps', 'chan', 'guide'].includes(h) ? h : 'home'); }
+}
+</script>
+</body>
+</html>
