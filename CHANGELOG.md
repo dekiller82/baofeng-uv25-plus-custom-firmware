@@ -15,7 +15,7 @@
 - Spots and route: save places, record your walk and follow it back.
 
 **Better**
-- P2000 receives more, because it keeps listening while the transmitter is on. On one radio: 283 of 354 frames, against 94 of 193 with 1.4.
+- P2000 receives more, because it keeps listening while the transmitter is on. On one radio with a strong signal: 297 of 297 frames, against 94 of 193 with 1.4.
 - Saving a repeater or a found tone also saves the shift and tone.
 - The shift and tone of a repeater are cleared when you tune to another frequency from an app.
 

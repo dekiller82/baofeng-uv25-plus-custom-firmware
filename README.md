@@ -321,7 +321,8 @@ python tools/patch.py UV25Pro_NRF_401+_V0.23_250522.kdhx
 | 1.4: new scope, typing in VFO | ✅ Test build | ✅ |
 | 1.4: P2000 receives messages | ✅ Test build, some still missing or incomplete | ✅ |
 | 1.4: SOS beacon, new back to base screen, mixed-band scan speed | Not confirmed | ✅ |
-| 1.5: better P2000 reception | ✅ Test build: 283 of 354 frames, 94 of 193 on 1.4 | ✅ |
+| 1.5: firmware installs and runs | ✅ | ✅ |
+| 1.5: better P2000 reception | ✅ 297 of 297 frames with a strong signal, 94 of 193 on 1.4 | ✅ |
 | 1.5: loading apps over the cable | ✅ Test build | ✅ |
 | 1.5: the six extra apps | Not confirmed | ✅ |
 | 1.5: reading and writing channels with the toolkit | Not confirmed | ✅ |
@@ -330,7 +331,7 @@ python tools/patch.py UV25Pro_NRF_401+_V0.23_250522.kdhx
 | Sideband | Not confirmed | Controls only |
 | Nearby catcher, airband gain, 18–999 MHz | Not confirmed | ✅ |
 
-*First try* means the test build of 1.3 ran on a real UV-25 Plus without problems, but not every function was checked in detail. *Test build* means a build shortly before that release was used on a real radio. The P2000 numbers are one measurement each, not a side-by-side test. The final 1.4 and 1.5 files were only tested in the emulator.
+*First try* means the test build of 1.3 ran on a real UV-25 Plus without problems, but not every function was checked in detail. *Test build* means a build shortly before that release was used on a real radio. The P2000 numbers are one measurement each, not a side-by-side test. The final 1.4 files were only tested in the emulator.
 
 Tried it on your radio? Open an issue and say what works and what doesn't.
 
